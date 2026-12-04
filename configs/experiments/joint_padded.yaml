@@ -1,0 +1,6 @@
+# E2 baseline: identical to joint_semantic except Meta-World is padded into the first 4 slots by index.
+base: ../base.yaml
+name: joint_padded
+robots: [configs/robots/franka_libero.yaml, configs/robots/sawyer_metaworld_padded.yaml]
+model:
+  conditioning: film

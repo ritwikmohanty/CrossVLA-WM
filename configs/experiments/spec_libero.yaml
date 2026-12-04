@@ -1,0 +1,4 @@
+# E1: specialist for the Franka (LIBERO-Spatial).
+base: ../base.yaml
+name: spec_libero
+robots: [configs/robots/franka_libero.yaml]

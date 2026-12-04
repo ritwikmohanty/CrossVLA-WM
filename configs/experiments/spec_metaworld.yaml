@@ -1,0 +1,4 @@
+# E1: specialist for the Sawyer (Meta-World).
+base: ../base.yaml
+name: spec_metaworld
+robots: [configs/robots/sawyer_metaworld.yaml]

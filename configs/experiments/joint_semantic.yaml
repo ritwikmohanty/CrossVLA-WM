@@ -1,0 +1,6 @@
+# E2: one checkpoint for both robots, actions aligned by meaning, FiLM conditioning.
+base: ../base.yaml
+name: joint_semantic
+robots: [configs/robots/franka_libero.yaml, configs/robots/sawyer_metaworld.yaml]
+model:
+  conditioning: film
