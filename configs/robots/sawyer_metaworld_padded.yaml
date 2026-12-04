@@ -19,3 +19,4 @@ data:
   revision: main
   tasks: [reach, push, pick-place, door-open, drawer-open, drawer-close, button-press-topdown, peg-insert-side, window-open, window-close]
   image_flip: false
+  cache_name: sawyer_metaworld
