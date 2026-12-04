@@ -1,0 +1,5 @@
+# Fixed initial states, shared by every variant so all comparisons are paired.
+# LIBERO: indices into each task's benchmark init-state file. Meta-World: reset seeds.
+franka_libero: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+sawyer_metaworld: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+sawyer_metaworld_padded: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
