@@ -1,0 +1,10 @@
+planning/
+.superpowers/
+runs/
+data/
+cache/
+*.pt
+__pycache__/
+.venv/
+.pytest_cache/
+*.egg-info/
