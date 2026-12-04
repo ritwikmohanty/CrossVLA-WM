@@ -66,3 +66,34 @@ def test_mixture_logged(store, tmp_path):
     run = train(tiny_cfg(store, tmp_path, steps=2))
     first = json.loads((run / "metrics.jsonl").read_text().splitlines()[0])
     assert len(first["mixture"]) == 2 and sum(first["mixture"]) == pytest.approx(1)
+
+
+@pytest.mark.skipif(not torch.backends.mps.is_available(), reason="needs a non-CPU device")
+def test_heldout_metrics_on_accelerator(store, tmp_path):  # review: CPU generator on GPU/MPS crashed
+    run = train(tiny_cfg(store, tmp_path, steps=1, device="mps"))
+    assert (run / "heldout.json").exists()
+
+
+def test_token_count_must_match_cache(store, tmp_path):
+    cfg = tiny_cfg(store, tmp_path, steps=1)
+    cfg.model.tokens_per_image = 64
+    with pytest.raises(ValueError, match="tokens"):
+        train(cfg)
+
+
+def test_missing_trained_weights_raise(store, tmp_path):
+    run = train(tiny_cfg(store, tmp_path, steps=1))
+    ckpt = torch.load(run / "checkpoint.pt", weights_only=False)
+    ckpt["policy"].pop(next(k for k in ckpt["policy"] if k.startswith("head.")))
+    torch.save(ckpt, run / "checkpoint.pt")
+    with pytest.raises(ValueError, match="missing"):
+        load_policy(run, "cpu")
+
+
+def test_robot_table_sized_from_schemas(store, tmp_path):
+    from crossvla.train import build_policy
+
+    third = tmp_path / "third.yaml"
+    third.write_text(open(ROBOTS[1]).read().replace("robot_id: 1", "robot_id: 2").replace("name: sawyer_metaworld", "name: third"))
+    cfg = tiny_cfg(store, tmp_path, robots=[*ROBOTS, str(third)])
+    assert build_policy(cfg, 32).conditioner.table.num_embeddings == 3

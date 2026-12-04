@@ -74,3 +74,20 @@ def test_failure_when_time_runs_out(sawyer):
     env.max_steps = 30
     record = run_episode(env, controller(sawyer), task_index=0, init_id=0)
     assert not record.success and record.steps == 30
+
+
+def test_world_model_trained_on_other_schema_rejected(sawyer):
+    wm = WorldModel(32, d=16, layers=1, heads=2, d_emb=4, schema_hashes={"franka_libero": "abc"}).eval()
+    with pytest.raises(ValueError, match="schema"):
+        controller(sawyer, wm)
+
+
+def test_resume_skips_only_matching_world_model(tmp_path):
+    import json
+
+    from crossvla.eval.rollout import already_evaluated
+
+    path = tmp_path / "task00.json"
+    assert not already_evaluated(path, None)
+    path.write_text(json.dumps({"world_model": None}))
+    assert already_evaluated(path, None) and not already_evaluated(path, "world_model_s0")

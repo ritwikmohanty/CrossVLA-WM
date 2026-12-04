@@ -16,7 +16,7 @@ import yaml
 from crossvla.control.controller import Controller
 from crossvla.data.vision import SMOLVLM2, VisionEncoder
 from crossvla.eval.envs import make_env
-from crossvla.eval.rollout import run_episode
+from crossvla.eval.rollout import already_evaluated, run_episode
 from crossvla.train import load_policy, resolve_device
 from crossvla.train_world_model import load_world_model
 
@@ -45,7 +45,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     for t in tasks:
         path = out / f"task{t:02d}.json"
-        if path.exists():
+        if already_evaluated(path, args.world_model.name if args.world_model else None):
             continue
         records = []
         for init in inits:

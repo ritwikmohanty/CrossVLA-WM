@@ -12,7 +12,7 @@ from crossvla.data.vision import VisionEncoder
 from crossvla.embodiment.schema import EmbodimentSchema
 from crossvla.model.world_model import WorldModel, evaluate_wm, wm_step
 from crossvla.runlog import RunLog, load_checkpoint
-from crossvla.train import resolve_device, seed_everything, to_device
+from crossvla.train import num_robots, resolve_device, seed_everything, to_device
 
 
 def with_latent(batch: dict) -> dict:
@@ -20,9 +20,10 @@ def with_latent(batch: dict) -> dict:
     return {**batch, "z_now": VisionEncoder.pooled(batch["img_feats"][:, 0])}
 
 
-def build_world_model(cfg: DictConfig, D: int) -> WorldModel:
+def build_world_model(cfg: DictConfig, D: int, schema_hashes: dict[str, str]) -> WorldModel:
     w = cfg.world_model
-    return WorldModel(D, H=cfg.data.H, d=w.d, layers=w.layers, heads=w.heads, d_emb=w.d_emb)
+    return WorldModel(D, H=cfg.data.H, d=w.d, layers=w.layers, heads=w.heads, num_robots=num_robots(cfg),
+                      d_emb=w.d_emb, schema_hashes=schema_hashes)
 
 
 def train_world_model(cfg: DictConfig) -> Path:
@@ -39,9 +40,10 @@ def train_world_model(cfg: DictConfig) -> Path:
     loader = DataLoader(train_ds, w.batch_size, sampler=sampler, collate_fn=collate, num_workers=cfg.train.num_workers,
                         drop_last=True)
     D = train_ds[0]["future_feats"].shape[-1]
-    model = build_world_model(cfg, D).to(device)
+    hashes = {s.name: s.hash() for s in schemas}
+    model = build_world_model(cfg, D, hashes).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=w.lr, weight_decay=cfg.train.weight_decay)
-    run = RunLog.create(Path(cfg.runs_dir), cfg.name, cfg, {"schema_hashes": {s.name: s.hash() for s in schemas}})
+    run = RunLog.create(Path(cfg.runs_dir), cfg.name, cfg, {"schema_hashes": hashes})
 
     for step, batch in enumerate(loader, start=1):
         loss = wm_step(model, opt, with_latent(to_device(batch, device)))
@@ -55,12 +57,13 @@ def train_world_model(cfg: DictConfig) -> Path:
     # Gate G6: better than both baselines at every offset.
     result["g6_pass"] = all(m < c and m < s for m, c, s in zip(result["model"], result["copy_current"], result["shuffled"]))
     (run.dir / "wm_eval.json").write_text(json.dumps(result, indent=2))
-    run.save_checkpoint({"world_model": model.state_dict(), "config": OmegaConf.to_container(cfg, resolve=True), "D": D})
+    run.save_checkpoint({"world_model": model.state_dict(), "config": OmegaConf.to_container(cfg, resolve=True), "D": D,
+                         "schema_hashes": hashes})
     return run.dir
 
 
 def load_world_model(run_dir: Path, device: str = "cpu") -> WorldModel:
     ckpt = load_checkpoint(run_dir)
-    model = build_world_model(OmegaConf.create(ckpt["config"]), ckpt["D"])
+    model = build_world_model(OmegaConf.create(ckpt["config"]), ckpt["D"], ckpt["schema_hashes"])
     model.load_state_dict(ckpt["world_model"])
     return model.to(device).eval()

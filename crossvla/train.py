@@ -22,9 +22,6 @@ from crossvla.model.flow_head import FlowHead
 from crossvla.model.policy import Policy, flow_loss
 from crossvla.runlog import RunLog, load_checkpoint
 
-NUM_ROBOT_IDS = 2
-
-
 def seed_everything(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
@@ -47,8 +44,13 @@ def build_policy(cfg: DictConfig, d_img: int) -> Policy:
         backbone = Backbone(num_lm_layers=m.num_lm_layers, lora_r=m.lora.r, lora_alpha=m.lora.alpha,
                             lora_dropout=m.lora.dropout)
     head = FlowHead(H=cfg.data.H, d=m.head.d, layers=m.head.layers, heads=m.head.heads, d_ctx=backbone.d_model)
-    conditioner = Conditioner(m.conditioning, NUM_ROBOT_IDS, m.d_emb, backbone.d_model, head.film_dims)
+    conditioner = Conditioner(m.conditioning, num_robots(cfg), m.d_emb, backbone.d_model, head.film_dims)
     return Policy(backbone, head, conditioner)
+
+
+def num_robots(cfg: DictConfig) -> int:
+    """Size of the robot embedding table: one row per robot id the experiment's schemas declare."""
+    return 1 + max(EmbodimentSchema.load(p).robot_id for p in cfg.robots)
 
 
 def trainable_state(policy: Policy) -> dict:
@@ -82,7 +84,7 @@ def to_device(batch: dict, device: torch.device) -> dict:
 def heldout_metrics(policy: Policy, ds: CrossEmbodimentDataset, collate_fn, windows: int, device) -> dict:
     """Per robot, on held-out demos: flow loss, and MSE of one sampled chunk against the demo (normalized space)."""
     policy.eval()
-    gen = torch.Generator(device="cpu").manual_seed(0)
+    gen = torch.Generator(device=device).manual_seed(0)
     out, start = {}, 0
     for robot, size in zip(ds.robots, ds.robot_sizes):
         idx = np.linspace(start, start + size - 1, num=min(windows, size)).astype(int).tolist() if size else []
@@ -92,10 +94,10 @@ def heldout_metrics(policy: Policy, ds: CrossEmbodimentDataset, collate_fn, wind
             batch = to_device(collate_fn([ds[i] for i in idx[chunk : chunk + 32]]), device)
             ctx, ctx_mask, film = policy.encode(batch)
             action, mask, pad = batch["action"], batch["action_mask"], batch["action_pad"]
-            noise = torch.randn(action.shape, generator=gen).to(device)
+            noise = torch.randn(action.shape, generator=gen, device=device)
             tau = torch.full((len(action),), 0.5, device=device)
             v = policy.head(0.5 * noise + 0.5 * action, tau, ctx, ctx_mask, film)
-            pred = policy.sample(ctx, ctx_mask, film, mask, n=1, generator=gen.manual_seed(chunk))[:, 0].to(device)
+            pred = policy.sample(ctx, ctx_mask, film, mask, n=1, generator=gen.manual_seed(chunk))[:, 0]
             valid = (mask[:, None, :] & ~pad[:, :, None]).sum().item()
             fm += flow_loss(v, action - noise, mask, pad).item() * valid
             mse += flow_loss(pred, action, mask, pad).item() * valid
@@ -114,7 +116,9 @@ def train(cfg: DictConfig) -> Path:
     train_ds = CrossEmbodimentDataset(store, robots, "train", cfg.data.H, cfg.data.stride)
     held_ds = CrossEmbodimentDataset(store, robots, "heldout", cfg.data.H, cfg.data.stride)
 
-    d_img = train_ds[0]["img_feats"].shape[-1]
+    tokens, d_img = train_ds[0]["img_feats"].shape[-2:]
+    if tokens != cfg.model.tokens_per_image:  # evaluation encodes live frames with the config's value
+        raise ValueError(f"cache has {tokens} tokens per image but model.tokens_per_image is {cfg.model.tokens_per_image}")
     policy = build_policy(cfg, d_img).to(device)
     collate_fn = partial(collate, tokenize=policy.backbone.tokenize)
     t = cfg.train
@@ -193,7 +197,10 @@ def load_policy(run_dir: Path, device: str = "cpu") -> tuple[Policy, dict[str, R
         robots[schema.name] = RobotData(schema, Mapper(schema), Normalizer.from_state_dict(norms["action"]),
                                         Normalizer.from_state_dict(norms["state"]), episodes=[])
     policy = build_policy(cfg, ckpt["d_img"])
+    trained = {n for n, p in policy.named_parameters() if p.requires_grad}
     result = policy.load_state_dict(ckpt["policy"], strict=False)
     if result.unexpected_keys:
         raise ValueError(f"checkpoint has weights the model lacks: {result.unexpected_keys[:5]}")
+    if missing := trained & set(result.missing_keys):
+        raise ValueError(f"checkpoint is missing trained weights: {sorted(missing)[:5]}")
     return policy.to(device), robots

@@ -38,3 +38,9 @@ def test_shards_are_fp16_and_episode_saved(tmp_path):
     assert store.features("r", 7, "main").dtype == np.float16
     ep = store.episode("r", 7)
     assert ep["task"] == "pick" and ep["action"].shape == (4, 7)
+
+
+def test_memmap_cache_bounded_below_fd_limit():  # review: 4096 open memmaps per worker exceed ulimit 1024
+    from crossvla.data.cache import _mmap
+
+    assert _mmap.cache_info().maxsize <= 256

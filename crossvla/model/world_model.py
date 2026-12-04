@@ -13,8 +13,9 @@ class WorldModel(nn.Module):
     """
 
     def __init__(self, D: int, K: int = NUM_SLOTS, H: int = 16, d: int = 384, layers: int = 4, heads: int = 6,
-                 offsets: int = 3, num_robots: int = 2, d_emb: int = 64):
+                 offsets: int = 3, num_robots: int = 2, d_emb: int = 64, schema_hashes: dict[str, str] | None = None):
         super().__init__()
+        self.schema_hashes = schema_hashes  # schemas whose normalized canonical actions it was trained on
         self.z_in = nn.Linear(D, d)
         self.state_in = nn.Linear(2 * K, d)
         self.action_in = nn.Linear(2 * K, d)
@@ -25,6 +26,11 @@ class WorldModel(nn.Module):
         layer = nn.TransformerEncoderLayer(d, heads, 4 * d, batch_first=True, norm_first=True)
         self.encoder = nn.TransformerEncoder(layer, layers, enable_nested_tensor=False)
         self.out = nn.Linear(d, D)
+
+    def check_schema(self, schema) -> None:
+        """Refuse inputs mapped or normalized differently from training, e.g. the padded schema."""
+        if self.schema_hashes is not None and self.schema_hashes.get(schema.name) != schema.hash():
+            raise ValueError(f"world model was not trained on schema {schema.name} as it is now")
 
     def predict(self, z_now: Tensor, state: Tensor, chunk: Tensor, action_mask: Tensor, robot_id: Tensor) -> Tensor:
         """z_now [B, D], state [B, K], chunk [B, n, H, K] (n candidates) -> unit-norm latents [B, n, offsets, D]."""
