@@ -1,0 +1,28 @@
+# Franka Panda in LIBERO. Conventions are confirmed by scripts/probe.py (see results/probe.json).
+name: franka_libero
+robot_id: 0
+action:  # end-effector deltas (position, axis-angle rotation) + gripper (-1 open, +1 close)
+  - {slot: pos_x, mode: delta}
+  - {slot: pos_y, mode: delta}
+  - {slot: pos_z, mode: delta}
+  - {slot: rot_x, mode: delta}
+  - {slot: rot_y, mode: delta}
+  - {slot: rot_z, mode: delta}
+  - {slot: gripper, mode: absolute}
+state:  # eef position, eef axis-angle, two gripper finger positions
+  - {slot: pos_x}
+  - {slot: pos_y}
+  - {slot: pos_z}
+  - {slot: rot_x}
+  - {slot: rot_y}
+  - {slot: rot_z}
+  - {slot: gripper}
+  - {slot: null}
+cameras:
+  main: observation.images.image
+  wrist: observation.images.wrist_image
+data:
+  repo_id: HuggingFaceVLA/libero
+  revision: main
+  suite: libero_spatial
+  image_flip: false

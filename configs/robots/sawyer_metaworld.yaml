@@ -1,0 +1,20 @@
+# Sawyer in Meta-World, aligned by meaning: its gripper goes to the canonical gripper slot.
+name: sawyer_metaworld
+robot_id: 1
+action:  # xyz deltas + gripper (-1 open, +1 close)
+  - {slot: pos_x, mode: delta}
+  - {slot: pos_y, mode: delta}
+  - {slot: pos_z, mode: delta}
+  - {slot: gripper, mode: absolute}
+state:  # hand position + gripper opening
+  - {slot: pos_x}
+  - {slot: pos_y}
+  - {slot: pos_z}
+  - {slot: gripper}
+cameras:
+  main: observation.image
+data:
+  repo_id: lerobot/metaworld_mt50
+  revision: main
+  tasks: [reach, push, pick-place, door-open, drawer-open, drawer-close, button-press-topdown, peg-insert-side, window-open, window-close]
+  image_flip: false
