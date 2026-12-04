@@ -1,0 +1,38 @@
+import json
+
+import yaml
+
+from crossvla.eval.report import load_runs, render, replace_block
+
+
+def fake_run(root, name, experiment, seed, robot, successes):
+    run = root / name
+    (run / "eval" / robot).mkdir(parents=True)
+    (run / "config.yaml").write_text(yaml.safe_dump({"name": experiment, "seed": seed}))
+    episodes = [{"task_index": t, "init_id": i, "success": s, "steps": 10, "latency_ms": [30.0, 40.0]}
+                for t, row in enumerate(successes) for i, s in enumerate(row)]
+    (run / "eval" / robot / "task00.json").write_text(json.dumps({"episodes": episodes}))
+    (run / "heldout.json").write_text(json.dumps({robot: {"flow_loss": 0.5, "action_mse": 0.25}}))
+    return run
+
+
+def test_table_rows_cite_run_ids(tmp_path):
+    fake_run(tmp_path, "spec_metaworld_s0_x", "spec_metaworld", 0, "sawyer_metaworld", [[True, False], [True, True]])
+    fake_run(tmp_path, "joint_semantic_s0_y", "joint_semantic", 0, "sawyer_metaworld", [[True, True], [True, True]])
+    text = render(load_runs(tmp_path))
+    success_rows = [line for line in text.splitlines() if "%" in line and "sawyer" in line]
+    assert success_rows and all("_s0_" in line for line in success_rows)
+    assert "75.0%" in text and "100.0%" in text
+
+
+def test_padded_compared_on_same_robot_family(tmp_path):
+    fake_run(tmp_path, "joint_semantic_s0_a", "joint_semantic", 0, "sawyer_metaworld", [[True, True]])
+    fake_run(tmp_path, "joint_padded_s0_b", "joint_padded", 0, "sawyer_metaworld_padded", [[False, True]])
+    text = render(load_runs(tmp_path))
+    assert "joint_semantic − joint_padded" in text and "+50.0" in text
+
+
+def test_readme_block_replaced_only():
+    readme = "intro\n<!-- results:start -->\nold\n<!-- results:end -->\noutro\n"
+    out = replace_block(readme, "new table")
+    assert out == "intro\n<!-- results:start -->\nnew table\n<!-- results:end -->\noutro\n"

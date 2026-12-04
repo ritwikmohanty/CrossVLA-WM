@@ -65,3 +65,15 @@ Rollouts need a GPU: on CPU one control step (vision encoder + backbone) takes a
 | Split across machines | add `--tasks 0 1 2 3 4` on one and `--tasks 5 6 7 8 9` on the other; finished tasks are skipped on restart |
 
 `joint_padded` runs evaluate Meta-World with `--robot sawyer_metaworld_padded`.
+
+## Analysis and tables
+
+| Job | Cell 2 |
+|---|---|
+| E8 surprise | `!python scripts/analyze_surprise.py --run /kaggle/working/runs/<run> --robot sawyer_metaworld --world-model /kaggle/working/runs/<world_model_run> --cache $CACHE` |
+
+Then download each run directory **without** `checkpoint.pt` into `results/runs/` in the repo, and run locally:
+
+```bash
+python scripts/make_tables.py --readme README.md
+```
