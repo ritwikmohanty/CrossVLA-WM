@@ -9,19 +9,17 @@ def frames(n: int = 4, size: int = 64) -> torch.Tensor:
     return torch.randint(0, 255, (n, size, size, 3), dtype=torch.uint8, generator=torch.Generator().manual_seed(0))
 
 
-def test_preprocess_shape_range_and_flip():
-    x = frames(2)
-    out = preprocess(x, flip=False)
+def test_preprocess_shape_and_range():
+    out = preprocess(frames(2))
     assert out.shape == (2, 3, 512, 512) and out.min() >= -1 and out.max() <= 1
-    torch.testing.assert_close(preprocess(x, flip=True), out.flip(-1).flip(-2))
 
 
 def test_live_encode_matches_cache(tmp_path):
     enc = TinyVisionEncoder()
     x = frames()
-    write_episode(tmp_path, "r", 0, {"main": x}, np.zeros((4, 7)), np.zeros((4, 8)), "task", enc, flip=True)
+    write_episode(tmp_path, "r", 0, {"main": x}, np.zeros((4, 7)), np.zeros((4, 8)), "task", enc)
     cached = FeatureStore(tmp_path).features("r", 0, "main")[2]
-    torch.testing.assert_close(torch.from_numpy(np.array(cached)), enc.encode(x[2:3], flip=True)[0])
+    torch.testing.assert_close(torch.from_numpy(np.array(cached)), enc.encode(x[2:3])[0])
 
 
 def test_tokens_pooled_to_grid():

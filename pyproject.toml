@@ -12,8 +12,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-model = ["transformers>=4.50", "peft>=0.13", "pillow"]
-sim = ["lerobot"]
+model = ["transformers>=4.50,<5", "peft>=0.13", "pillow", "lerobot==0.4.4"]
+sim = ["lerobot[libero,metaworld]==0.4.4", "mujoco>=3.3,<3.4"]
 test = ["pytest"]
 
 [tool.setuptools.packages.find]

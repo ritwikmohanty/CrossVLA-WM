@@ -20,9 +20,19 @@ state:  # eef position, eef axis-angle, two gripper finger positions
   - {slot: null}
 cameras:
   main: observation.images.image
-  wrist: observation.images.wrist_image
+  wrist: observation.images.image2
 data:
   repo_id: HuggingFaceVLA/libero
-  revision: main
+  revision: null  # pinned to a commit after the probe
   suite: libero_spatial
-  image_flip: false
+  tasks:  # LIBERO-Spatial; env = task id in the suite (the probe checks ids against instructions)
+    - {env: 0, instruction: "pick up the black bowl between the plate and the ramekin and place it on the plate"}
+    - {env: 1, instruction: "pick up the black bowl next to the ramekin and place it on the plate"}
+    - {env: 2, instruction: "pick up the black bowl from table center and place it on the plate"}
+    - {env: 3, instruction: "pick up the black bowl on the cookie box and place it on the plate"}
+    - {env: 4, instruction: "pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate"}
+    - {env: 5, instruction: "pick up the black bowl on the ramekin and place it on the plate"}
+    - {env: 6, instruction: "pick up the black bowl next to the cookie box and place it on the plate"}
+    - {env: 7, instruction: "pick up the black bowl on the stove and place it on the plate"}
+    - {env: 8, instruction: "pick up the black bowl next to the plate and place it on the plate"}
+    - {env: 9, instruction: "pick up the black bowl on the wooden cabinet and place it on the plate"}
