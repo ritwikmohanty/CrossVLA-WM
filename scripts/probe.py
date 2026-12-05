@@ -5,6 +5,9 @@ python scripts/probe.py --out results   ->  results/probe.json, results/probe_fr
 
 import argparse
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -77,6 +80,24 @@ def probe_env(schema: EmbodimentSchema) -> tuple[dict, dict]:
     return report, obs.images
 
 
+def probe_env_isolated(path: str, out: Path) -> tuple[dict, dict]:
+    """probe_env in a child process: a crash in the simulator's native rendering code (a segfault kills the
+    process) is recorded with its native traceback instead of losing the whole probe."""
+    env = dict(os.environ)
+    if sys.platform == "linux":  # headless GPU rendering; PyOpenGL must use the same platform as MuJoCo
+        env.setdefault("MUJOCO_GL", "egl")
+        env.setdefault("PYOPENGL_PLATFORM", env["MUJOCO_GL"])
+    cmd = [sys.executable, "-X", "faulthandler", __file__, "--env", path, "--out", str(out)]
+    proc = subprocess.run(cmd, env=env, input="N\n", capture_output=True, text=True)  # "N": LIBERO's first-run prompt
+    name = EmbodimentSchema.load(path).name
+    if proc.returncode != 0:
+        tail = (proc.stdout + proc.stderr).strip().splitlines()[-40:]
+        return {"error": f"exit code {proc.returncode}", "gl": {k: env.get(k) for k in ("MUJOCO_GL", "PYOPENGL_PLATFORM")},
+                "log_tail": tail}, {}
+    frames = dict(np.load(out / f"env_{name}.npz"))
+    return json.loads((out / f"env_{name}.json").read_text()), frames
+
+
 def probe_backbone() -> dict:
     from crossvla.data.vision import SMOLVLM2, VisionEncoder
     from transformers import AutoModelForImageTextToText
@@ -112,22 +133,34 @@ def save_frames(path: Path, rows: list[tuple[str, np.ndarray, np.ndarray]]) -> N
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default="results")
+    parser.add_argument("--env", help="internal: probe one robot's simulator (run in a child process)")
     args = parser.parse_args()
     out = Path(args.out)
     out.mkdir(exist_ok=True)
 
-    report, rows = {"backbone": probe_backbone()}, []
+    if args.env:
+        schema = EmbodimentSchema.load(args.env)
+        report, frames = probe_env(schema)
+        (out / f"env_{schema.name}.json").write_text(json.dumps(report, indent=2))
+        np.savez(out / f"env_{schema.name}.npz", **frames)
+        return
+
+    def save() -> None:  # after every step, so a later failure keeps what was learned
+        (out / "probe.json").write_text(json.dumps(report, indent=2))
+
+    report, rows = {}, []
     for path in ROBOTS:
         schema = EmbodimentSchema.load(path)
         report[schema.name] = {}
         report[schema.name]["dataset"], data_frames = probe_dataset(schema)
-        try:
-            report[schema.name]["env"], env_frames = probe_env(schema)
-            rows += [(f"{schema.name}/{cam}", data_frames[cam], env_frames[cam]) for cam in data_frames]
-        except Exception as e:  # a broken simulator install should not hide the dataset facts
-            report[schema.name]["env"] = {"error": repr(e)}
-        (out / "probe.json").write_text(json.dumps(report, indent=2))
-    save_frames(out / "probe_frames.png", rows)
+        save()
+        report[schema.name]["env"], env_frames = probe_env_isolated(path, out)
+        save()
+        rows += [(f"{schema.name}/{cam}", data_frames[cam], env_frames[cam]) for cam in data_frames if cam in env_frames]
+    report["backbone"] = probe_backbone()
+    save()
+    if rows:
+        save_frames(out / "probe_frames.png", rows)
     print(json.dumps(report, indent=2))
 
 
