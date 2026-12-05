@@ -87,12 +87,20 @@ Each policy run is 20,000 steps at about 0.4 s/step, so a session takes about 2.
 
 ## Evaluation
 
-Rollouts need a GPU: on CPU one control step (vision encoder + backbone) takes about 0.7 s, so 200 episodes would take hours. On a T4, run two evaluations at once, one per GPU. A 16 GB Mac works too (`--device mps`, Meta-World only; LIBERO needs Linux).
+Rollouts need a GPU: on CPU one control step (vision encoder + backbone) takes about 0.7 s, so 200 episodes would take hours. Each evaluation notebook uses cell 1 from above **with** the rendering lines, attaches the training notebook whose runs it evaluates (**Add Input → Your Work**), and copies those runs into `/kaggle/working`, because `evaluate.py` writes its results into the run directory and inputs are read-only:
 
-| Job | Cell 2 |
+```bash
+%cd /tmp/CrossVLA-WM
+!mkdir -p /kaggle/working/runs && for d in $(find -L /kaggle/input -mindepth 1 -maxdepth 6 -type d -path '*/runs/*' -prune); do cp -rn $d /kaggle/working/runs/; done; ls /kaggle/working/runs
+```
+
+Then run two evaluations at once, one per GPU, in the same pattern as training (`CUDA_VISIBLE_DEVICES=0 A > /kaggle/working/eval0.log 2>&1 & CUDA_VISIBLE_DEVICES=1 B > ... & wait`). A 16 GB Mac works too (`--device mps`, Meta-World only; LIBERO needs Linux).
+
+| Job | Command |
 |---|---|
-| Meta-World, one checkpoint | `!python scripts/evaluate.py --run /kaggle/working/runs/<run> --robot sawyer_metaworld` |
-| LIBERO, one checkpoint | `!printf 'N\n' \| python scripts/evaluate.py --run /kaggle/working/runs/<run> --robot franka_libero` |
+| Meta-World, one checkpoint | `python scripts/evaluate.py --run /kaggle/working/runs/<run> --robot sawyer_metaworld` |
+| LIBERO, one checkpoint | `sh -c "printf 'N\\n' \| python scripts/evaluate.py --run /kaggle/working/runs/<run> --robot franka_libero"` |
+| Smoke test (2 episodes of task 0) | add `--tasks 0 --num-inits 2`; a later full run redoes that task in full |
 | With the world model (surprise logging) | add `--world-model /kaggle/working/runs/<world_model_run>` |
 | Split across machines | add `--tasks 0 1 2 3 4` on one and `--tasks 5 6 7 8 9` on the other; finished tasks are skipped on restart |
 

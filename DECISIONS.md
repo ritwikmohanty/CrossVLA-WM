@@ -28,3 +28,4 @@ Every deviation from the design spec, with the reason. Newest last.
 | 2026-12-12 | Kaggle setup uninstalls torchao | Kaggle's image ships torchao 0.10; peft refuses to build LoRA layers when an older torchao is installed, and nothing in this repo uses torchao |
 | 2026-12-12 | Gate G3 passed on the real backbone (Kaggle T4, joint_semantic, one batch, lr_head 1e-3): flow loss 1.793 at step 1, 0.0033 at step 300 | The model and loss can fit data; the bar was 10% of the starting loss |
 | 2026-12-12 | `train.steps` stays 20,000: the 200-step throughput run measured 0.39 s/step on one T4 (batch 32 x 2 accumulation), so a run takes about 2.2 h, under the 3 h budget | Three T4 x2 sessions, two runs each, cover E1, E2 and E6 in about 8 GPU-hours of Kaggle's weekly quota |
+| 2026-12-12 | An evaluated task is skipped on resume only if it was run on the same initial states | A smoke test with `--num-inits 2` used to leave a 2-episode result that a later full run kept |

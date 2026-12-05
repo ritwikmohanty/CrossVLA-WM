@@ -24,9 +24,14 @@ class EpisodeRecord:
                 "latency_ms": [round(x, 2) for x in self.latency_ms]}
 
 
-def already_evaluated(result_path: Path, world_model: str | None) -> bool:
-    """A task is skipped on resume only if it was evaluated with the same world model (or none)."""
-    return result_path.exists() and json.loads(result_path.read_text()).get("world_model") == world_model
+def already_evaluated(result_path: Path, world_model: str | None, init_ids: list[int]) -> bool:
+    """A task is skipped on resume only if it was evaluated with the same world model (or none) on the same
+    initial states, so a smoke test with fewer initial states is redone in full."""
+    if not result_path.exists():
+        return False
+    result = json.loads(result_path.read_text())
+    done = [e["init_id"] for e in result.get("episodes", [])]
+    return result.get("world_model") == world_model and done == list(init_ids)
 
 
 def run_episode(env: EnvAdapter, controller: Controller, task_index: int, init_id: int) -> EpisodeRecord:
