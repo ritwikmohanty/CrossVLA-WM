@@ -10,7 +10,11 @@ token = UserSecretsClient().get_secret("GITHUB_TOKEN")
 !git clone -q https://{token}@github.com/ritwikmohanty/CrossVLA-WM.git
 %cd CrossVLA-WM
 !pip install -q -e ".[model,sim,test]"
+!bash kaggle/setup_rendering.sh   # prints which rendering backend works, e.g. "egl: works"
+%env MUJOCO_GL=egl
+%env PYOPENGL_PLATFORM=egl
 ```
+If the script prints `egl: fails` and `osmesa: works`, set both variables to `osmesa` instead (CPU rendering, slower).
 
 ```bash
 # 2. job (pick one, see below)
@@ -21,13 +25,13 @@ token = UserSecretsClient().get_secret("GITHUB_TOKEN")
 !cp -r results /kaggle/working/ 2>/dev/null; cp -r runs /kaggle/working/ 2>/dev/null; true
 ```
 
-LIBERO renders headless with `MUJOCO_GL=egl`. If LIBERO asks about a dataset path on first import, the `printf 'N\n' |` prefix answers it.
+Simulators render headless with the backend set in cell 1. If LIBERO asks about a dataset path on first import, the `printf 'N\n' |` prefix answers it (the probe answers it itself).
 
 ## Jobs
 
 | Job | Cell 2 | Output |
 |---|---|---|
-| Probe | `!printf 'N\n' \| MUJOCO_GL=egl python scripts/probe.py --out results` | `results/probe.json`, `results/probe_frames.png` |
+| Probe | `!python scripts/probe.py --out results` | `results/probe.json`, `results/probe_frames.png` |
 | Cache LIBERO features | `!python scripts/cache_features.py --robot configs/robots/franka_libero.yaml --out /kaggle/working/cache` | ~3.3 GB |
 | Cache Meta-World features | `!python scripts/cache_features.py --robot configs/robots/sawyer_metaworld.yaml --out /kaggle/working/cache` | ~1.5 GB |
 
@@ -60,7 +64,7 @@ Rollouts need a GPU: on CPU one control step (vision encoder + backbone) takes a
 | Job | Cell 2 |
 |---|---|
 | Meta-World, one checkpoint | `!python scripts/evaluate.py --run /kaggle/working/runs/<run> --robot sawyer_metaworld` |
-| LIBERO, one checkpoint | `!MUJOCO_GL=egl python scripts/evaluate.py --run /kaggle/working/runs/<run> --robot franka_libero` |
+| LIBERO, one checkpoint | `!printf 'N\n' \| python scripts/evaluate.py --run /kaggle/working/runs/<run> --robot franka_libero` |
 | With the world model (surprise logging) | add `--world-model /kaggle/working/runs/<world_model_run>` |
 | Split across machines | add `--tasks 0 1 2 3 4` on one and `--tasks 5 6 7 8 9` on the other; finished tasks are skipped on restart |
 

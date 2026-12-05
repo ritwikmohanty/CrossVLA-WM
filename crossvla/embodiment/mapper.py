@@ -13,9 +13,12 @@ class Mapper:
         self.action_slots, self.action_sign = _index(schema.action, ACTION_SLOTS)
         self.state_native, self.state_slots, self.state_sign = _kept(schema.state, STATE_SLOTS)
         self.action_mask = _mask(self.action_slots, len(ACTION_SLOTS))
+        self.action_clip = schema.data.get("action_clip")  # the simulator's command bounds, if it clips
         self.state_mask = _mask(self.state_slots, len(STATE_SLOTS))
 
     def to_canonical(self, a: Tensor) -> Tensor:
+        if self.action_clip is not None:  # a command beyond the bounds acts like the bound itself
+            a = a.clamp(-self.action_clip, self.action_clip)
         out = a.new_zeros(*a.shape[:-1], len(ACTION_SLOTS))
         out[..., self.action_slots] = a * self.action_sign.to(a)
         return out

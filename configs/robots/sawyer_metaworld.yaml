@@ -15,7 +15,8 @@ cameras:
   main: observation.image
 data:
   repo_id: lerobot/metaworld_mt50
-  revision: null  # pinned to a commit after the probe
+  revision: b46a1c185a2368660650a82ac5a5083a56722f48  # pinned from the probe
+  action_clip: 1.0  # the simulator clips commands to ±1; demos go up to ±11
   tasks:  # 7 easy + 3 medium (spec 5.7); bin-picking, basketball and peg-insert need the gripper
     - {env: reach-v3, instruction: "Reach a goal position"}
     - {env: button-press-topdown-v3, instruction: "Press a button from the top"}
