@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from crossvla.data.lerobot_source import episode_tasks, select_episodes
+from crossvla.data.lerobot_source import episode_tasks, open_dataset, select_episodes
 from crossvla.embodiment.schema import EmbodimentSchema
 
 ROBOTS = ["configs/robots/franka_libero.yaml", "configs/robots/sawyer_metaworld.yaml"]
@@ -18,7 +18,6 @@ ROBOTS = ["configs/robots/franka_libero.yaml", "configs/robots/sawyer_metaworld.
 
 def probe_dataset(schema: EmbodimentSchema) -> tuple[dict, dict]:
     from huggingface_hub import HfApi
-    from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
     repo, revision = schema.data["repo_id"], schema.data.get("revision")
     tasks = episode_tasks(schema)
@@ -26,7 +25,7 @@ def probe_dataset(schema: EmbodimentSchema) -> tuple[dict, dict]:
     chosen = select_episodes(tasks, instructions)
     per_task = {t: sum(1 for i in chosen.values() if i == t) for t in instructions}
 
-    ds = LeRobotDataset(repo, revision=revision, episodes=sorted(chosen)[:200])
+    ds = open_dataset(schema, sorted(chosen)[:200])
     actions = torch.stack(list(ds.hf_dataset["action"])).numpy()
     first = ds[0]
     report = {
