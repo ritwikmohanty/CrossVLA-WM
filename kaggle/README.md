@@ -32,14 +32,20 @@ Simulators render headless with the backend set in cell 1. If LIBERO asks about 
 | Job | Cell 2 | Output |
 |---|---|---|
 | Probe | `!python scripts/probe.py --out results` | `results/probe.json`, `results/probe_frames.png` |
-| Cache LIBERO features | `!python scripts/cache_features.py --robot configs/robots/franka_libero.yaml --out /kaggle/working/cache` | ~3.3 GB |
-| Cache Meta-World features | `!python scripts/cache_features.py --robot configs/robots/sawyer_metaworld.yaml --out /kaggle/working/cache` | ~1.5 GB |
 
-After the two cache jobs, save the notebook output as a Kaggle Dataset named `crossvla-features` and attach it to the training notebooks (it appears under `/kaggle/input/crossvla-features/cache`).
+## Feature cache (one background run, both robots)
+
+Make a new notebook named `crossvla-cache` with the same settings (GPU T4 x2, Internet on, `GITHUB_TOKEN` secret attached) and two cells: cell 1 from above (the rendering lines can be left out), then
+
+```bash
+!CUDA_VISIBLE_DEVICES=0 python scripts/cache_features.py --robot configs/robots/franka_libero.yaml --out /kaggle/working/cache > /kaggle/working/cache_libero.log 2>&1 & CUDA_VISIBLE_DEVICES=1 python scripts/cache_features.py --robot configs/robots/sawyer_metaworld.yaml --out /kaggle/working/cache > /kaggle/working/cache_metaworld.log 2>&1 & wait; tail -n 3 /kaggle/working/cache_*.log; ls /kaggle/working/cache/*
+```
+
+Then **Save Version → Save & Run All (Commit)**. It runs in the background (the browser can be closed) and its `/kaggle/working` becomes the notebook's output: about 3.3 GB for LIBERO and 1.5 GB for Meta-World. Training notebooks attach it with **Add Input → Your Work → crossvla-cache**; `!ls /kaggle/input` shows where it is mounted.
 
 ## Training
 
-Attach the `crossvla-features` dataset, then point `cache_dir` at it. `CACHE=/kaggle/input/crossvla-features/cache`.
+Attach the `crossvla-cache` notebook output, then point `cache_dir` at its `cache` folder, e.g. `CACHE=/kaggle/input/crossvla-cache/cache` (check the path with `!ls /kaggle/input`).
 
 | Job | Cell 2 |
 |---|---|
