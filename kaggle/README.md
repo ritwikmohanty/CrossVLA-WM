@@ -64,6 +64,7 @@ Checks, run interactively first:
 The real runs are three background sessions (**Save & Run All (Commit)**), two jobs each, one per T4. Each is a notebook with the cache attached, cell 1 from above (the rendering lines can be left out), and this cell 2 with `A` and `B` filled in from the table:
 
 ```bash
+%cd /tmp/CrossVLA-WM
 !tar -xf $(find -L /kaggle/input -name cache.tar | head -1) -C /tmp
 !CUDA_VISIBLE_DEVICES=0 A > /kaggle/working/gpu0.log 2>&1 & CUDA_VISIBLE_DEVICES=1 B > /kaggle/working/gpu1.log 2>&1 & wait; tail -n 3 /kaggle/working/gpu*.log; ls /kaggle/working/runs
 ```
