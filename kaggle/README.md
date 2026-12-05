@@ -54,13 +54,27 @@ CACHE = "/tmp/cache"
 
 Attach the cache notebook's output and unpack `cache.tar` as above, so `CACHE=/tmp/cache`.
 
+Checks, run interactively first:
+
 | Job | Cell 2 |
 |---|---|
 | G3 overfit, real backbone | `!python scripts/train.py --config configs/experiments/joint_semantic.yaml --set cache_dir=$CACHE train.steps=300 train.overfit_one_batch=true train.warmup=0 train.lr_head=1e-3 name=g3_overfit` |
 | Throughput (200 steps) | `!python scripts/train.py --config configs/experiments/joint_semantic.yaml --set cache_dir=$CACHE train.steps=200 name=throughput` then read `sec_per_step` in `runs/throughput_*/metrics.jsonl` |
-| Two runs at once, one per T4 | `!CUDA_VISIBLE_DEVICES=0 nohup python scripts/train.py --config configs/experiments/spec_libero.yaml --set cache_dir=$CACHE runs_dir=/kaggle/working/runs > /kaggle/working/a.log 2>&1 &` and the same with `CUDA_VISIBLE_DEVICES=1` for the second config, then `!tail -f /kaggle/working/a.log` |
 
-Checkpoints are written every `train.save_every` steps, so a session that hits Kaggle's 12-hour limit still leaves a usable checkpoint.
+The real runs are three background sessions (**Save & Run All (Commit)**), two jobs each, one per T4. Each is a notebook with the cache attached, cell 1 from above (the rendering lines can be left out), and this cell 2 with `A` and `B` filled in from the table:
+
+```bash
+!tar -xf $(find -L /kaggle/input -name cache.tar | head -1) -C /tmp
+!CUDA_VISIBLE_DEVICES=0 A > /kaggle/working/gpu0.log 2>&1 & CUDA_VISIBLE_DEVICES=1 B > /kaggle/working/gpu1.log 2>&1 & wait; tail -n 3 /kaggle/working/gpu*.log; ls /kaggle/working/runs
+```
+
+| Session | A (GPU 0) | B (GPU 1) |
+|---|---|---|
+| 1. Specialists (E1) | `python scripts/train.py --config configs/experiments/spec_libero.yaml --set cache_dir=/tmp/cache runs_dir=/kaggle/working/runs` | `python scripts/train.py --config configs/experiments/spec_metaworld.yaml --set cache_dir=/tmp/cache runs_dir=/kaggle/working/runs` |
+| 2. Joint, semantic vs padded (E2) | `python scripts/train.py --config configs/experiments/joint_semantic.yaml --set cache_dir=/tmp/cache runs_dir=/kaggle/working/runs` | `python scripts/train.py --config configs/experiments/joint_padded.yaml --set cache_dir=/tmp/cache runs_dir=/kaggle/working/runs` |
+| 3. Second seed + world models (E6) | `python scripts/train.py --config configs/experiments/joint_semantic.yaml --seed 1 --set cache_dir=/tmp/cache runs_dir=/kaggle/working/runs` | `sh -c "python scripts/train_world_model.py --seed 0 --set cache_dir=/tmp/cache runs_dir=/kaggle/working/runs && python scripts/train_world_model.py --seed 1 --set cache_dir=/tmp/cache runs_dir=/kaggle/working/runs"` |
+
+Each policy run is 20,000 steps at about 0.4 s/step, so a session takes about 2.5 hours. Checkpoints are written every `train.save_every` steps, so a session that hits Kaggle's 12-hour limit still leaves a usable checkpoint. A checkpoint holds only the trained weights (LoRA, FiLM, head) and the normalizers, so the saved output stays small.
 
 ## World model
 
