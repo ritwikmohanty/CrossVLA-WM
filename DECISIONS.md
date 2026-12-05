@@ -25,3 +25,4 @@ Every deviation from the design spec, with the reason. Newest last.
 | 2026-12-12 | Dataset revisions pinned to the probed commits: LIBERO 86958911, Meta-World b46a1c18 | Reproducibility; both load through the footer-located files at those commits |
 | 2026-12-12 | Gripper convention confirmed by the probe: +1 closes in both datasets, no flip | LIBERO's first demo goes -1 (47 steps), +1 (55), -1 (8); Meta-World's goes -1 then +0.6 |
 | 2026-12-12 | Simulator image orientation confirmed against the datasets (`results/probe_frames.png`); rendering on Kaggle uses EGL after `kaggle/setup_rendering.sh` | The probe's side-by-side frames match for LIBERO main, LIBERO wrist and Meta-World; Kaggle's image lacked the NVIDIA EGL vendor file, which made EGL segfault |
+| 2026-12-12 | Kaggle setup uninstalls torchao | Kaggle's image ships torchao 0.10; peft refuses to build LoRA layers when an older torchao is installed, and nothing in this repo uses torchao |
