@@ -1,0 +1,9 @@
+{
+  "git_commit": "d93fcbac43cc7b1195e8db0367e4b098e7cc801b",
+  "seed": 1,
+  "torch_version": "2.10.0+cu128",
+  "schema_hashes": {
+    "franka_libero": "6f75c32e08e4",
+    "sawyer_metaworld": "ea37a6077a04"
+  }
+}
