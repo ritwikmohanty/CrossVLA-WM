@@ -104,7 +104,49 @@ Then run two evaluations at once, one per GPU, in the same pattern as training (
 | With the world model (surprise logging) | add `--world-model /kaggle/working/runs/<world_model_run>` |
 | Split across machines | add `--tasks 0 1 2 3 4` on one and `--tasks 5 6 7 8 9` on the other; finished tasks are skipped on restart |
 
-`joint_padded` runs evaluate Meta-World with `--robot sawyer_metaworld_padded`.
+`joint_padded` runs evaluate Meta-World with `--robot sawyer_metaworld_padded`, without the world model: it was trained on the semantic schema and `check_schema` refuses the padded one.
+
+A LIBERO log ends with two `EGLError: EGL_NOT_INITIALIZED` tracebacks under "Exception ignored in". That is robosuite freeing its render context after EGL has already shut down at exit; the episodes above them are complete.
+
+### Full evaluation: two notebooks, run at the same time
+
+Eight model-robot pairs, 200 episodes each (10 tasks x 20 initial states). Each notebook attaches all three training notebooks as inputs, uses cell 1 with the rendering lines and the copy cell above as cell 2, and runs **Save Version → Save & Run All (Commit)**. Cell 3 runs one chain of evaluations per GPU, then packs only the results, so the output does not carry the checkpoints again.
+
+`crossvla-eval-libero`, cell 3:
+
+```bash
+%%bash
+cd /tmp/CrossVLA-WM
+R=/kaggle/working/runs
+WM="--world-model $R/world_model_s0_20261213-141121"
+libero() { printf 'N\n' | python scripts/evaluate.py --run $R/$1 --robot franka_libero $WM; }
+date
+(export CUDA_VISIBLE_DEVICES=0; libero spec_libero_s0_20261212-143726; libero joint_semantic_s0_20261213-103518) > /kaggle/working/eval_gpu0.log 2>&1 &
+(export CUDA_VISIBLE_DEVICES=1; libero joint_semantic_s1_20261213-141243; libero joint_padded_s0_20261213-103518) > /kaggle/working/eval_gpu1.log 2>&1 &
+wait
+date
+grep -c "success=" /kaggle/working/eval_gpu*.log
+cd /kaggle/working && tar -cf eval_libero.tar runs/*/eval && rm -rf runs && ls -la
+```
+
+`crossvla-eval-metaworld`, cell 3:
+
+```bash
+%%bash
+cd /tmp/CrossVLA-WM
+R=/kaggle/working/runs
+WM="--world-model $R/world_model_s0_20261213-141121"
+metaworld() { python scripts/evaluate.py --run $R/$1 --robot "${@:2}"; }
+date
+(export CUDA_VISIBLE_DEVICES=0; metaworld spec_metaworld_s0_20261212-143726 sawyer_metaworld $WM; metaworld joint_semantic_s0_20261213-103518 sawyer_metaworld $WM) > /kaggle/working/eval_gpu0.log 2>&1 &
+(export CUDA_VISIBLE_DEVICES=1; metaworld joint_semantic_s1_20261213-141243 sawyer_metaworld $WM; metaworld joint_padded_s0_20261213-103518 sawyer_metaworld_padded) > /kaggle/working/eval_gpu1.log 2>&1 &
+wait
+date
+grep -c "success=" /kaggle/working/eval_gpu*.log
+cd /kaggle/working && tar -cf eval_metaworld.tar runs/*/eval && rm -rf runs && ls -la
+```
+
+Each `grep -c` should print 400 (two runs x 200 episodes). A smaller count means a run stopped early; its log says why.
 
 ## Analysis and tables
 
