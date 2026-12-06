@@ -87,11 +87,11 @@ Each policy run is 20,000 steps at about 0.4 s/step, so a session takes about 2.
 
 ## Evaluation
 
-Rollouts need a GPU: on CPU one control step (vision encoder + backbone) takes about 0.7 s, so 200 episodes would take hours. Each evaluation notebook uses cell 1 from above **with** the rendering lines, attaches the training notebook whose runs it evaluates (**Add Input → Your Work**), and copies those runs into `/kaggle/working`, because `evaluate.py` writes its results into the run directory and inputs are read-only:
+Rollouts need a GPU: on CPU one control step (vision encoder + backbone) takes about 0.7 s, so 200 episodes would take hours. Each evaluation notebook uses cell 1 from above **with** the rendering lines, attaches the runs it evaluates (the training notebooks via **Add Input → Your Work**, or a dataset uploaded from a `runs/` zip; any folder holding a `meta.json` counts as a run), and copies those runs into `/kaggle/working`, because `evaluate.py` writes its results into the run directory and inputs are read-only:
 
 ```bash
 %cd /tmp/CrossVLA-WM
-!mkdir -p /kaggle/working/runs && for d in $(find -L /kaggle/input -mindepth 1 -maxdepth 6 -type d -path '*/runs/*' -prune); do cp -rn $d /kaggle/working/runs/; done; ls /kaggle/working/runs
+!mkdir -p /kaggle/working/runs && for m in $(find -L /kaggle/input -name meta.json); do cp -r --update=none $(dirname $m) /kaggle/working/runs/; done; ls /kaggle/working/runs
 ```
 
 Then run two evaluations at once, one per GPU, in the same pattern as training (`CUDA_VISIBLE_DEVICES=0 A > /kaggle/working/eval0.log 2>&1 & CUDA_VISIBLE_DEVICES=1 B > ... & wait`). A 16 GB Mac works too (`--device mps`, Meta-World only; LIBERO needs Linux).
@@ -112,25 +112,22 @@ A LIBERO log ends with two `EGLError: EGL_NOT_INITIALIZED` tracebacks under "Exc
 
 Eight model-robot pairs, 200 episodes each (10 tasks x 20 initial states). Each notebook attaches all three training notebooks as inputs, uses cell 1 with the rendering lines and the copy cell above as cell 2, and runs **Save Version → Save & Run All (Commit)**. Cell 3 runs one chain of evaluations per GPU, then packs only the results, so the output does not carry the checkpoints again.
 
-`crossvla-eval-libero`, cell 3. Each GPU's chain stops after 150 minutes, so the session ends within 3 hours of quota with every finished task packed; the run order puts the specialist and the first joint seed first:
+`crossvla-eval-libero`, cell 3:
 
 ```bash
 %%bash
 cd /tmp/CrossVLA-WM
-export R=/kaggle/working/runs
-export WM="--world-model $R/world_model_s0_20261213-141121"
-libero() { for run in "$@"; do printf 'N\n' | python scripts/evaluate.py --run $R/$run --robot franka_libero $WM; done; }
-export -f libero
+R=/kaggle/working/runs
+WM="--world-model $R/world_model_s0_20261213-141121"
+libero() { printf 'N\n' | python scripts/evaluate.py --run $R/$1 --robot franka_libero $WM; }
 date
-CUDA_VISIBLE_DEVICES=0 timeout 150m bash -c "libero spec_libero_s0_20261212-143726 joint_padded_s0_20261213-103518" > /kaggle/working/eval_gpu0.log 2>&1 &
-CUDA_VISIBLE_DEVICES=1 timeout 150m bash -c "libero joint_semantic_s0_20261213-103518 joint_semantic_s1_20261213-141243" > /kaggle/working/eval_gpu1.log 2>&1 &
+(export CUDA_VISIBLE_DEVICES=0; libero spec_libero_s0_20261212-143726; libero joint_semantic_s0_20261213-103518) > /kaggle/working/eval_gpu0.log 2>&1 &
+(export CUDA_VISIBLE_DEVICES=1; libero joint_semantic_s1_20261213-141243; libero joint_padded_s0_20261213-103518) > /kaggle/working/eval_gpu1.log 2>&1 &
 wait
 date
 grep -c "success=" /kaggle/working/eval_gpu*.log
 cd /kaggle/working && tar -cf eval_libero.tar runs/*/eval && rm -rf runs && ls -la
 ```
-
-To finish a capped run later, attach this notebook as an input too, add `!tar -xf $(find -L /kaggle/input -name eval_libero.tar | head -1) -C /kaggle/working` after the copy cell, and run cell 3 again: finished tasks are skipped.
 
 `crossvla-eval-metaworld`, cell 3:
 
@@ -150,20 +147,6 @@ cd /kaggle/working && tar -cf eval_metaworld.tar runs/*/eval && rm -rf runs && l
 ```
 
 Each `grep -c` should print 400 (two runs x 200 episodes). A smaller count means a run stopped early; its log says why.
-
-### Meta-World on a Mac
-
-Meta-World needs no Linux renderer, so it runs on Apple silicon. On an 8 GB M1, two 500-step episodes took 167 s including startup, with a peak memory of 3.5 GB, so a 16 GB Mac can run two evaluations at once. Python 3.10 or newer:
-
-```bash
-python3.11 -m venv .venv && source .venv/bin/activate && pip install -e ".[model,test]" "lerobot[metaworld]==0.4.4" "mujoco>=3.3,<3.4"
-```
-
-```bash
-caffeinate -i python scripts/evaluate.py --run runs/<run> --robot sawyer_metaworld --device mps --world-model runs/world_model_s0_20261213-141121
-```
-
-`caffeinate -i` keeps the Mac awake. Stopping and rerunning is safe: finished tasks are skipped. The results are the small `runs/<run>/eval/` folders.
 
 ## Analysis and tables
 
