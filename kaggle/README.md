@@ -112,22 +112,25 @@ A LIBERO log ends with two `EGLError: EGL_NOT_INITIALIZED` tracebacks under "Exc
 
 Eight model-robot pairs, 200 episodes each (10 tasks x 20 initial states). Each notebook attaches all three training notebooks as inputs, uses cell 1 with the rendering lines and the copy cell above as cell 2, and runs **Save Version → Save & Run All (Commit)**. Cell 3 runs one chain of evaluations per GPU, then packs only the results, so the output does not carry the checkpoints again.
 
-`crossvla-eval-libero`, cell 3:
+`crossvla-eval-libero`, cell 3. Each GPU's chain stops after 150 minutes, so the session ends within 3 hours of quota with every finished task packed; the run order puts the specialist and the first joint seed first:
 
 ```bash
 %%bash
 cd /tmp/CrossVLA-WM
-R=/kaggle/working/runs
-WM="--world-model $R/world_model_s0_20261213-141121"
-libero() { printf 'N\n' | python scripts/evaluate.py --run $R/$1 --robot franka_libero $WM; }
+export R=/kaggle/working/runs
+export WM="--world-model $R/world_model_s0_20261213-141121"
+libero() { for run in "$@"; do printf 'N\n' | python scripts/evaluate.py --run $R/$run --robot franka_libero $WM; done; }
+export -f libero
 date
-(export CUDA_VISIBLE_DEVICES=0; libero spec_libero_s0_20261212-143726; libero joint_semantic_s0_20261213-103518) > /kaggle/working/eval_gpu0.log 2>&1 &
-(export CUDA_VISIBLE_DEVICES=1; libero joint_semantic_s1_20261213-141243; libero joint_padded_s0_20261213-103518) > /kaggle/working/eval_gpu1.log 2>&1 &
+CUDA_VISIBLE_DEVICES=0 timeout 150m bash -c "libero spec_libero_s0_20261212-143726 joint_padded_s0_20261213-103518" > /kaggle/working/eval_gpu0.log 2>&1 &
+CUDA_VISIBLE_DEVICES=1 timeout 150m bash -c "libero joint_semantic_s0_20261213-103518 joint_semantic_s1_20261213-141243" > /kaggle/working/eval_gpu1.log 2>&1 &
 wait
 date
 grep -c "success=" /kaggle/working/eval_gpu*.log
 cd /kaggle/working && tar -cf eval_libero.tar runs/*/eval && rm -rf runs && ls -la
 ```
+
+To finish a capped run later, attach this notebook as an input too, add `!tar -xf $(find -L /kaggle/input -name eval_libero.tar | head -1) -C /kaggle/working` after the copy cell, and run cell 3 again: finished tasks are skipped.
 
 `crossvla-eval-metaworld`, cell 3:
 
@@ -148,21 +151,19 @@ cd /kaggle/working && tar -cf eval_metaworld.tar runs/*/eval && rm -rf runs && l
 
 Each `grep -c` should print 400 (two runs x 200 episodes). A smaller count means a run stopped early; its log says why.
 
-### Meta-World on a Mac instead
+### Meta-World on a Mac
 
-Meta-World also runs on Apple silicon (`--device mps`). Copy the repo with `runs/` (the Meta-World policies and `world_model_s0_...`), then in the repo folder:
-
-```bash
-python3.11 -m venv .venv && source .venv/bin/activate && pip install -e ".[model]" "lerobot[metaworld]==0.4.4" "mujoco>=3.3,<3.4"
-```
-
-Each evaluation is one command, wrapped in `caffeinate -i` so the Mac does not sleep, for example:
+Meta-World needs no Linux renderer, so it runs on Apple silicon. On an 8 GB M1, two 500-step episodes took 167 s including startup, with a peak memory of 3.5 GB, so a 16 GB Mac can run two evaluations at once. Python 3.10 or newer:
 
 ```bash
-caffeinate -i python scripts/evaluate.py --run runs/spec_metaworld_s0_20261212-143726 --robot sawyer_metaworld --device mps --world-model runs/world_model_s0_20261213-141121
+python3.11 -m venv .venv && source .venv/bin/activate && pip install -e ".[model,test]" "lerobot[metaworld]==0.4.4" "mujoco>=3.3,<3.4"
 ```
 
-Two machines can share one run with `--tasks 0 1 2 3 4` and `--tasks 5 6 7 8 9`; copy both `eval/sawyer_metaworld/` folders into the same run afterwards.
+```bash
+caffeinate -i python scripts/evaluate.py --run runs/<run> --robot sawyer_metaworld --device mps --world-model runs/world_model_s0_20261213-141121
+```
+
+`caffeinate -i` keeps the Mac awake. Stopping and rerunning is safe: finished tasks are skipped. The results are the small `runs/<run>/eval/` folders.
 
 ## Analysis and tables
 
