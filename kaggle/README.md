@@ -148,6 +148,24 @@ cd /kaggle/working && tar -cf eval_metaworld.tar runs/*/eval && rm -rf runs && l
 
 Each `grep -c` should print 400 (two runs x 200 episodes). A smaller count means a run stopped early; its log says why.
 
+## Reference: released SmolVLA checkpoints
+
+A ceiling for the success rates above, and a check that the simulators behave: LeRobot's own evaluator runs the released SmolVLA checkpoints (`HuggingFaceVLA/smolvla_libero`, `lerobot/smolvla_metaworld`) on the same tasks. On LIBERO, `--eval.n_episodes=20 --eval.batch_size=10` gives every task initial states 0–19, the same ones our evaluation uses, so the comparison is paired. Meta-World seeds differ from ours, so that row is a reference level only. Cell 1 is the setup cell with the rendering lines, but install `pip install -q "lerobot[libero,metaworld,smolvla]==0.4.4" "mujoco>=3.3,<3.4"` instead of this repo. Cell 2:
+
+```bash
+%%bash
+cd /tmp/CrossVLA-WM
+TASKS=reach-v3,button-press-topdown-v3,door-open-v3,drawer-open-v3,drawer-close-v3,window-open-v3,window-close-v3,peg-insert-side-v3,bin-picking-v3,basketball-v3
+date
+(export CUDA_VISIBLE_DEVICES=0; printf 'N\n' | timeout 80m lerobot-eval --policy.path=HuggingFaceVLA/smolvla_libero --policy.device=cuda --env.type=libero --env.task=libero_spatial --eval.n_episodes=20 --eval.batch_size=10 --output_dir=/kaggle/working/smolvla_libero) > /kaggle/working/smolvla_libero.log 2>&1 &
+(export CUDA_VISIBLE_DEVICES=1; timeout 80m lerobot-eval --policy.path=lerobot/smolvla_metaworld --policy.device=cuda --env.type=metaworld --env.task=$TASKS --env.episode_length=500 --eval.n_episodes=10 --eval.batch_size=10 --output_dir=/kaggle/working/smolvla_metaworld) > /kaggle/working/smolvla_metaworld.log 2>&1 &
+wait
+date
+tail -n 4 /kaggle/working/smolvla_*.log
+```
+
+The `timeout` keeps the session under 90 minutes; each run writes `eval_info.json` (per-task successes) when it finishes.
+
 ## Analysis and tables
 
 | Job | Cell 2 |
