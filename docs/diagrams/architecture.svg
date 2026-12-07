@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="520" fill="#ffffff"/>
+  <text x="20" y="30" font-size="17" font-weight="700">The policy: one checkpoint, any robot with a schema</text>
+  <text x="20" y="50" fill="#666">Everything is shared except the schema mapper, the normalizer statistics and one embedding row per robot.</text>
+
+  <!-- inputs -->
+  <g>
+    <rect x="20" y="85" width="150" height="50" rx="8" fill="#fff" stroke="#666"/>
+    <text x="95" y="107" text-anchor="middle" font-weight="600">Camera image</text>
+    <text x="95" y="124" text-anchor="middle" fill="#666" font-size="12">main (+ wrist on LIBERO)</text>
+
+    <rect x="20" y="175" width="150" height="50" rx="8" fill="#fff" stroke="#666"/>
+    <text x="95" y="197" text-anchor="middle" font-weight="600">Instruction</text>
+    <text x="95" y="214" text-anchor="middle" fill="#666" font-size="12">"open the drawer"</text>
+
+    <rect x="20" y="265" width="150" height="50" rx="8" fill="#fff" stroke="#666"/>
+    <text x="95" y="287" text-anchor="middle" font-weight="600">Robot state</text>
+    <text x="95" y="304" text-anchor="middle" fill="#666" font-size="12">native: 8-D or 4-D</text>
+
+    <rect x="20" y="395" width="150" height="50" rx="8" fill="#fff" stroke="#666"/>
+    <text x="95" y="417" text-anchor="middle" font-weight="600">Robot id</text>
+    <text x="95" y="434" text-anchor="middle" fill="#666" font-size="12">0 Franka · 1 Sawyer</text>
+  </g>
+
+  <!-- stage 2 -->
+  <g>
+    <rect x="215" y="75" width="250" height="70" rx="8" fill="#f0f0f0" stroke="#8a8a8a"/>
+    <text x="340" y="99" text-anchor="middle" font-weight="600">SigLIP encoder + connector</text>
+    <text x="340" y="117" text-anchor="middle" fill="#444" font-size="12">frozen · run once, cached on disk</text>
+    <text x="340" y="134" text-anchor="middle" fill="#444" font-size="12">16 tokens per image (2×2 pooled)</text>
+
+    <rect x="215" y="175" width="250" height="50" rx="8" fill="#f0f0f0" stroke="#8a8a8a"/>
+    <text x="340" y="197" text-anchor="middle" font-weight="600">Tokenizer + embeddings</text>
+    <text x="340" y="214" text-anchor="middle" fill="#444" font-size="12">frozen</text>
+
+    <rect x="215" y="255" width="250" height="70" rx="8" fill="#dff6ef" stroke="#00a888"/>
+    <text x="340" y="279" text-anchor="middle" font-weight="600">Schema mapper → normalizer</text>
+    <text x="340" y="297" text-anchor="middle" fill="#444" font-size="12">7 canonical slots + validity mask,</text>
+    <text x="340" y="314" text-anchor="middle" fill="#444" font-size="12">p1–p99 → [−1, 1] per robot → 1 token</text>
+
+    <rect x="215" y="395" width="250" height="50" rx="8" fill="#e3effc" stroke="#257de0"/>
+    <text x="340" y="417" text-anchor="middle" font-weight="600">Robot embedding</text>
+    <text x="340" y="434" text-anchor="middle" fill="#444" font-size="12">128-d per robot · joint models only</text>
+  </g>
+
+  <!-- language model -->
+  <rect x="515" y="75" width="210" height="250" rx="8" fill="#e3effc" stroke="#257de0"/>
+  <text x="620" y="160" text-anchor="middle" font-weight="700" font-size="14">SmolLM2</text>
+  <text x="620" y="180" text-anchor="middle" fill="#444" font-size="12">language model of</text>
+  <text x="620" y="196" text-anchor="middle" fill="#444" font-size="12">SmolVLM2-500M</text>
+  <text x="620" y="222" text-anchor="middle" fill="#444" font-size="12">first 16 layers kept</text>
+  <text x="620" y="238" text-anchor="middle" fill="#444" font-size="12">LoRA r = 16 on q, k, v, o</text>
+  <text x="620" y="264" text-anchor="middle" fill="#666" font-size="12">→ context tokens</text>
+
+  <!-- FiLM -->
+  <rect x="515" y="395" width="210" height="50" rx="8" fill="#e3effc" stroke="#257de0"/>
+  <text x="620" y="417" text-anchor="middle" font-weight="600">FiLM generator</text>
+  <text x="620" y="434" text-anchor="middle" fill="#444" font-size="12">γ, β per block, zero-initialised</text>
+
+  <!-- head -->
+  <rect x="775" y="75" width="210" height="250" rx="8" fill="#e3effc" stroke="#257de0"/>
+  <text x="880" y="112" text-anchor="middle" font-weight="700" font-size="14">Flow-matching head</text>
+  <text x="880" y="130" text-anchor="middle" fill="#444" font-size="12">written from scratch</text>
+  <text x="880" y="160" text-anchor="middle" fill="#444" font-size="12">6 blocks · d 512 · 8 heads</text>
+  <text x="880" y="180" text-anchor="middle" fill="#444" font-size="12">self-attention over 16 steps</text>
+  <text x="880" y="196" text-anchor="middle" fill="#444" font-size="12">cross-attention to context</text>
+  <text x="880" y="216" text-anchor="middle" fill="#444" font-size="12">h ← (1 + γ) ⊙ h + β</text>
+  <text x="880" y="246" text-anchor="middle" fill="#444" font-size="12">noise → 10 Euler steps</text>
+  <text x="880" y="270" text-anchor="middle" fill="#444" font-size="12">loss on valid slots only,</text>
+  <text x="880" y="286" text-anchor="middle" fill="#444" font-size="12">divided by their count</text>
+
+  <!-- output -->
+  <rect x="1025" y="75" width="155" height="110" rx="8" fill="#fff" stroke="#666"/>
+  <text x="1102" y="100" text-anchor="middle" font-weight="600">Canonical chunk</text>
+  <text x="1102" y="118" text-anchor="middle" fill="#444" font-size="12">16 steps × 7 slots</text>
+  <text x="1102" y="144" text-anchor="middle" fill="#444" font-size="12">execute 8 steps,</text>
+  <text x="1102" y="160" text-anchor="middle" fill="#444" font-size="12">then plan again</text>
+
+  <rect x="1025" y="215" width="155" height="110" rx="8" fill="#dff6ef" stroke="#00a888"/>
+  <text x="1102" y="240" text-anchor="middle" font-weight="600">Back to the robot</text>
+  <text x="1102" y="258" text-anchor="middle" fill="#444" font-size="12">unnormalize, drop</text>
+  <text x="1102" y="274" text-anchor="middle" fill="#444" font-size="12">masked slots, mapper</text>
+  <text x="1102" y="298" text-anchor="middle" fill="#444" font-size="12">Franka 7-D · Sawyer 4-D</text>
+
+  <!-- arrows -->
+  <g stroke="#555" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+    <path d="M170,110 H213"/>
+    <path d="M170,200 H213"/>
+    <path d="M170,290 H213"/>
+    <path d="M170,420 H213"/>
+    <path d="M465,110 H513"/>
+    <path d="M465,200 H513"/>
+    <path d="M465,290 H513"/>
+    <path d="M465,420 H513"/>
+    <path d="M725,200 H773"/>
+    <path d="M725,420 H880 V327"/>
+    <path d="M985,130 H1023"/>
+    <path d="M1102,185 V213"/>
+  </g>
+
+  <!-- legend -->
+  <g font-size="12">
+    <rect x="20" y="478" width="16" height="16" rx="3" fill="#f0f0f0" stroke="#8a8a8a"/>
+    <text x="44" y="491">frozen</text>
+    <rect x="120" y="478" width="16" height="16" rx="3" fill="#e3effc" stroke="#257de0"/>
+    <text x="144" y="491">trained, shared by every robot (except one embedding row each)</text>
+    <rect x="560" y="478" width="16" height="16" rx="3" fill="#dff6ef" stroke="#00a888"/>
+    <text x="584" y="491">robot-specific, declared in a YAML schema, no weights</text>
+    <rect x="930" y="478" width="16" height="16" rx="3" fill="#fff" stroke="#666"/>
+    <text x="954" y="491">data</text>
+  </g>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#b8cfe8" stroke-width="3"/></pattern></defs>
+<rect width="1200" height="500" fill="#ffffff"/>
+<text x="30" y="32" font-size="17" font-weight="700">One control cycle: act, predict, compare</text>
+<text x="30" y="52" fill="#666">The world model is detached: trained after the policy on cached latents, it watches every cycle but never changes an action.</text>
+<rect x="70" y="80" width="200" height="62" rx="8" fill="#e3effc" stroke="#257de0"/>
+<text x="170.0" y="102" text-anchor="middle" font-weight="600">Policy at step t</text>
+<text x="170.0" y="119" text-anchor="middle" fill="#444" font-size="12">observation → 16-step chunk</text>
+<rect x="480" y="80" width="330" height="62" rx="8" fill="#fdebe1" stroke="#f47230"/>
+<text x="645.0" y="102" text-anchor="middle" font-weight="600">World model (4 layers, d 384)</text>
+<text x="645.0" y="119" text-anchor="middle" fill="#444" font-size="12">z_t, canonical state, chunk, robot embedding</text>
+<rect x="150" y="215" width="440" height="28" rx="4" fill="#257de0"/>
+<text x="370.0" y="234" text-anchor="middle" fill="#fff" font-weight="600">executed: 8 actions</text>
+<rect x="590" y="215" width="440" height="28" rx="4" fill="url(#hatch)" stroke="#b8cfe8"/>
+<text x="1020" y="234" text-anchor="end" fill="#1b64be">dropped: re-planned at t+8</text>
+<path d="M170,142 V213" stroke="#555" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<path d="M645,142 L370,184" stroke="#f47230" stroke-width="1" stroke-dasharray="4 3" fill="none" marker-end="url(#arrow)"/>
+<path d="M370,186 l8,8 l-8,8 l-8,-8 z" fill="#fff" stroke="#f47230" stroke-width="1.5"/>
+<text x="382" y="199" font-size="12" fill="#a8471a">ẑ(+4)</text>
+<path d="M645,142 L590,184" stroke="#f47230" stroke-width="1.8" stroke-dasharray="0" fill="none" marker-end="url(#arrow)"/>
+<path d="M590,186 l8,8 l-8,8 l-8,-8 z" fill="#f47230" stroke="#f47230" stroke-width="1.5"/>
+<text x="602" y="199" font-size="12" fill="#a8471a">ẑ(+8)</text>
+<path d="M645,142 L1030,184" stroke="#f47230" stroke-width="1" stroke-dasharray="4 3" fill="none" marker-end="url(#arrow)"/>
+<path d="M1030,186 l8,8 l-8,8 l-8,-8 z" fill="#fff" stroke="#f47230" stroke-width="1.5"/>
+<text x="1042" y="199" font-size="12" fill="#a8471a">ẑ(+16)</text>
+<line x1="150" y1="285" x2="1030" y2="285" stroke="#333" stroke-width="1.5"/>
+<line x1="150" y1="279" x2="150" y2="291" stroke="#333"/>
+<text x="150" y="308" text-anchor="middle" font-size="12">t</text>
+<line x1="205" y1="282" x2="205" y2="288" stroke="#333"/>
+<line x1="260" y1="282" x2="260" y2="288" stroke="#333"/>
+<line x1="315" y1="282" x2="315" y2="288" stroke="#333"/>
+<line x1="370" y1="279" x2="370" y2="291" stroke="#333"/>
+<text x="370" y="308" text-anchor="middle" font-size="12">t+4</text>
+<line x1="425" y1="282" x2="425" y2="288" stroke="#333"/>
+<line x1="480" y1="282" x2="480" y2="288" stroke="#333"/>
+<line x1="535" y1="282" x2="535" y2="288" stroke="#333"/>
+<line x1="590" y1="279" x2="590" y2="291" stroke="#333"/>
+<text x="590" y="308" text-anchor="middle" font-size="12">t+8</text>
+<line x1="645" y1="282" x2="645" y2="288" stroke="#333"/>
+<line x1="700" y1="282" x2="700" y2="288" stroke="#333"/>
+<line x1="755" y1="282" x2="755" y2="288" stroke="#333"/>
+<line x1="810" y1="279" x2="810" y2="291" stroke="#333"/>
+<text x="810" y="308" text-anchor="middle" font-size="12">t+12</text>
+<line x1="865" y1="282" x2="865" y2="288" stroke="#333"/>
+<line x1="920" y1="282" x2="920" y2="288" stroke="#333"/>
+<line x1="975" y1="282" x2="975" y2="288" stroke="#333"/>
+<line x1="1030" y1="279" x2="1030" y2="291" stroke="#333"/>
+<text x="1030" y="308" text-anchor="middle" font-size="12">t+16</text>
+<text x="1044" y="289" font-size="12" fill="#666">simulator steps</text>
+<rect x="470" y="335" width="240" height="62" rx="8" fill="#f0f0f0" stroke="#8a8a8a"/>
+<text x="590.0" y="357" text-anchor="middle" font-weight="600">Frozen encoder on the frame at t+8</text>
+<text x="590.0" y="374" text-anchor="middle" fill="#444" font-size="12">z(t+8): the latent actually reached</text>
+<path d="M590,314 V333" stroke="#555" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<rect x="750" y="335" width="290" height="62" rx="8" fill="#fff" stroke="#191919"/>
+<text x="895.0" y="357" text-anchor="middle" font-weight="600">surprise = 1 − cos( ẑ(+8), z(t+8) )</text>
+<text x="895.0" y="374" text-anchor="middle" fill="#444" font-size="12">one value per control cycle</text>
+<path d="M710,366 H748" stroke="#555" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<path d="M608,202 C710,250 830,280 870,333" stroke="#f47230" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+<text x="750" y="425" font-size="12"><tspan font-weight="600">Alarm:</tspan> surprise above the 95th percentile of</text>
+<text x="750" y="443" font-size="12">per-step surprise on held-out demonstrations.</text>
+<text x="750" y="461" font-size="12" fill="#666">Tested as an early warning of failure (AUROC).</text>
+<text x="30" y="425" font-size="12"><tspan font-weight="600">Why +8:</tspan> the policy executes 8 of its 16</text>
+<text x="30" y="443" font-size="12">actions, so the +8 prediction is the one the</text>
+<text x="30" y="461" font-size="12">next observation can check.</text>
+<text x="30" y="488" font-size="12" fill="#666">Trained on all three offsets (+4, +8, +16); must beat copy-current and shuffled-action baselines first (gate G6).</text>
+</svg>

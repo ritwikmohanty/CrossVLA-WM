@@ -1,38 +1,86 @@
 # CrossVLA-WM
 
-One vision-language-action policy for robots with different action spaces, plus a latent world model that predicts what an action chunk will do and flags when the world stops behaving as predicted.
+One vision-language-action policy that drives two robots with different action spaces, a 7-D Franka arm in LIBERO and a 4-D Sawyer arm in Meta-World, plus a latent world model that predicts what each action chunk will do and measures how far the world strays from that prediction.
 
-## Problem
+Built in two days, solo, on free Kaggle T4 GPUs. The design started as a written specification; [docs/report.md](docs/report.md) compares that plan with what was built, what worked and what did not.
 
-Every robot speaks its own action language: different dimensions, meanings, scales and gripper conventions. Teams with two or three robot types either train one policy per robot, sharing nothing, or pad every action vector to the largest size and hope the model sorts it out. A reactive policy also commits to an action without any notion of its consequences, so it cannot tell that something went wrong until the episode has already failed.
+## Results at a glance
 
-This project asks whether a small model (SmolVLM2-500M with LoRA), trained on free GPUs, can share what two robots have in common, keep apart only what differs, and know something about the consequences of its actions.
+![Success rate per model and robot](docs/figures/success.svg)
 
-## Approach
+Every model ran 200 episodes per robot: 10 tasks × 20 fixed initial states, the same states for every model.
 
-**1. Declared embodiment.** Each robot is a YAML schema that says what every action and state dimension means ([configs/robots](configs/robots)). A mapper moves native actions into seven named canonical slots (`pos_xyz, rot_xyz, gripper`) with a validity mask, and back again exactly. A per-robot normalizer maps each slot's 1st–99th percentile to [−1, 1]. Adding a robot means writing a schema, not changing model code.
+- **Sharing one checkpoint helped the Franka and hurt the Sawyer.** The joint model succeeds in 18.2 more LIBERO episodes per hundred than the LIBERO specialist, and 47.0 fewer Meta-World episodes than the Meta-World specialist. Both intervals exclude zero.
+- **Aligning action dimensions by meaning beat padding them by index on the Sawyer** (+7.5 points), not measurably on the Franka (+2.8, interval spans zero). One padded seed, so suggestive rather than settled.
+- **The world model learned how actions change the scene.** It beats both sanity baselines at every horizon. But its surprise signal predicts failure only slightly better than chance (AUROC 0.58–0.62 in five of seven runs).
+- **The Meta-World specialist matches the released SmolVLA Meta-World checkpoint** in the same simulator (60.0% vs 58.0%, different initial positions), with a from-scratch action head.
 
-**2. One shared policy.** Cached features from SmolVLM2's frozen vision encoder feed its language model (first 16 layers, LoRA r = 16). A flow-matching transformer head, written from scratch, predicts 16-step chunks in canonical space. The loss counts only valid slots and divides by their number, so a 4-D robot's gradients are not shrunk by 4/7. FiLM conditioning, zero-initialised, tells the head which robot it drives.
+## The problem
 
-**3. Predict before and while acting.** A small transformer predicts the frozen encoder's pooled latent 4, 8 and 16 steps ahead from the current latent and a candidate chunk. It must beat two baselines: predicting no change, and the same model fed another sample's actions. During rollouts, the gap between the predicted and the reached latent is a surprise signal, tested as an early warning of failure.
+Every robot speaks its own action language: how many dimensions, what each one means, which scale, and how the gripper is encoded. Small teams with two or three robot types either train one policy per robot and share nothing, or pad every action vector to the largest size and hope the model sorts it out. A reactive policy also acts without any notion of consequences, so it cannot tell that something went wrong until the episode has failed.
 
-```
- camera frames ─► frozen SigLIP + connector ─► cached tokens ─┐
- instruction ───────────────────────────────────────────────────┼─► SmolLM2 (16 layers, LoRA) ─► context
- native state ─► schema mapper ─► normalizer ─► state token ────┘                                  │
-                                                                                                    ▼
- robot id ─► embedding ─► FiLM ─────────────────────────────► flow-matching head (10 Euler steps)
-                                                                                                    │
-                                              canonical chunk [16 × 7] ◄────────────────────────────┘
-                                                    │                    │
-            native action ◄─ mapper ◄─ unnormalize ─┘                    └─► world model ─► predicted latent
-                                                                                               │
-                                     latent actually reached 8 steps later ─► surprise = 1 − cos
-```
+The question here: can a small model (about 0.5B parameters), trained on free GPUs, share what two robots have in common, keep apart only what differs, and know something about the consequences of its actions?
+
+## How it works
+
+### 1. The robot's body is a declared input
+
+![Aligned by meaning vs padded by index](docs/diagrams/action_space.svg)
+
+Each robot is a YAML schema ([Franka](configs/robots/franka_libero.yaml), [Sawyer](configs/robots/sawyer_metaworld.yaml)) that says what every action and state dimension means. A mapper moves native actions into seven named canonical slots with a validity mask, and back again exactly (unit-tested). The naive alternative, padding by index, is the same robot under [another schema](configs/robots/sawyer_metaworld_padded.yaml): its gripper lands in `rot_x`. That one file is the only difference between the two joint models, so the comparison isolates the alignment. Adding a robot means writing a schema, not changing model code.
+
+### 2. One shared policy
+
+![Policy architecture](docs/diagrams/architecture.svg)
+
+SmolVLM2-500M supplies the vision encoder (frozen; its features are computed once and cached) and the language model (first 16 layers, LoRA r = 16). A flow-matching transformer head, written from scratch, turns noise into a 16-step chunk of canonical actions in 10 Euler steps. The loss counts only valid slots and divides by their number, so a 4-D robot's gradients are not shrunk by 4/7. In the joint models, a robot embedding drives FiLM in every head block, zero-initialised so training starts as if unconditioned. The controller executes 8 of the 16 actions, then plans again.
+
+### 3. A world model that watches
+
+![One control cycle](docs/diagrams/control_loop.svg)
+
+A small transformer (4 layers, d = 384) predicts the frozen encoder's pooled latent 4, 8 and 16 steps ahead from the current latent, the canonical state and a candidate chunk. Before it is used, it must beat two baselines: predicting no change, and the same model fed another sample's actions (gate G6). During rollouts, 1 − cos between the +8 prediction and the latent actually reached is the surprise signal, tested as an early warning of failure.
 
 ## Results
 
-Every number below is generated by [`scripts/make_tables.py`](scripts/make_tables.py) from the run directories in [`results/runs`](results/runs), and every row names its runs.
+Every figure and table is generated from the run directories in [`results/runs`](results/runs) by [`scripts/make_figures.py`](scripts/make_figures.py) and [`scripts/make_tables.py`](scripts/make_tables.py). No number is typed by hand, and every table row names its run.
+
+### H1. Does one checkpoint cost either robot anything?
+
+![Paired differences](docs/figures/differences.svg)
+
+Differences are paired: both models ran from the same 200 (task, initial state) pairs, and the interval comes from resampling those pairs. The grey rows are the noise floor, the same joint configuration trained with two seeds: about 5 points apart on each robot.
+
+The Franka gained 18.2 points from sharing; the Sawyer lost 47.0. Held-out demonstrations show the same split before any rollout: the joint models fit held-out LIBERO actions better than the LIBERO specialist (flow loss 0.163–0.172 vs 0.247) and held-out Meta-World actions worse than the Meta-World specialist (0.352–0.438 vs 0.174).
+
+**One confound is not separated.** Every run trained for 20,000 steps. The joint models split them by data size, 53% LIBERO and 47% Meta-World, so each robot got about half the updates its specialist got. The Sawyer's loss may be interference from the Franka data, too few updates, or both. A joint run with 40,000 steps is the test, and it was not run.
+
+### Where the Sawyer lost, and why single tasks are noisy
+
+![Success per task](docs/figures/per_task.svg)
+
+The joint models keep `drawer-close` (60–100%) but lose almost everything the specialist could do on doors and windows (specialist 90–100%, joint 0–15%). On the Franka, the two joint seeds disagree by up to 50 points on single tasks ("on the wooden cabinet": 5% vs 55%), which is why only the paired aggregates above are claimed.
+
+### H2. Aligned by meaning vs padded by index
+
++7.5 points on the Sawyer (interval +2.8 to +12.2; each joint seed beats the padded run on its own), +2.8 on the Franka (−4.5 to +10.0). The padded model has a single seed and the seed-to-seed gap is about 5 points, so the Sawyer result is suggestive, not settled.
+
+### World model and surprise (H5)
+
+![World model against its baselines](docs/figures/world_model.svg)
+
+The world model passes gate G6 at every horizon, for both seeds, and its lead over the shuffled-action baseline grows with the horizon: it uses the actions.
+
+![Surprise as a failure predictor](docs/figures/surprise.svg)
+
+As a failure detector it is weak. Early surprise (the mean over the first 4 control cycles) ranks eventual failures above successes with AUROC 0.58–0.62 in five runs and below chance for the joint model on the Sawyer. The alarm threshold, the 95th percentile of per-step surprise on held-out demonstrations, fires in 77–95% of successful episodes: checked at every cycle of a long episode, a per-step threshold is crossed by chance. Per-episode calibration is the next thing to try; it was not tuned here after seeing these numbers, because that would tune the method on its own test set. The padded model has no surprise row: the world model refuses a schema it was not trained on.
+
+### Against released SmolVLA checkpoints
+
+LeRobot's own evaluator ran `lerobot/smolvla_metaworld` on the same ten Meta-World tasks: 58.0% over 100 episodes, level with our specialist's 60.0%. Its initial positions differ from ours, so this compares levels, not paired episodes. `HuggingFaceVLA/smolvla_libero` finished only task 0 within the time limit (it queries the policy every step, 126 s per episode): 50.0% on our 20 initial states, where our runs score 70–90%. Task 0 is our easiest LIBERO task (the specialist scores 90% on it and 30.5% overall), so this shows that the simulator and initial states behave for a model we did not train; it does not rank the models.
+
+<details>
+<summary><b>All tables</b> (success with Wilson intervals, latency, paired differences, held-out losses, world model, surprise)</summary>
 
 <!-- results:start -->
 #### Success rate
@@ -111,28 +159,21 @@ Every number below is generated by [`scripts/make_tables.py`](scripts/make_table
 | `spec_metaworld_s0_20261212-143726` | sawyer_metaworld | 0.622 | 468 | 0.77 | 0.0018 | 80/200 |
 <!-- results:end -->
 
-### What the results say
+</details>
 
-1. **Sharing helped the Franka and cost the Sawyer.** The joint model completes 18.2 points more LIBERO episodes than the LIBERO specialist, and 47.0 points fewer Meta-World episodes than the Meta-World specialist; both intervals exclude zero. Held-out demonstrations show the same split before any rollout. One checkpoint for two robots is not free here: the Franka gained, and the Sawyer lost most of what it could do alone.
-2. **Aligning actions by meaning beat padding them on the Sawyer, not measurably on the Franka.** +7.5 points on Meta-World (both joint seeds beat the padded run on their own), +2.8 on LIBERO with an interval that spans zero. The padded model has one seed and the joint model's two seeds differ by about 5 points, so the Meta-World gain is suggestive, not settled.
-3. **The world model learned action-dependent dynamics, but surprise is a weak failure signal.** It beats both baselines at every offset (gate G6). In rollouts, early surprise ranks eventual failures only slightly better than chance (AUROC 0.58–0.62 in five of seven runs, and below 0.5 for the joint model on Meta-World). The alarm, calibrated as the 95th percentile of per-step surprise on demonstrations, fires in 77–95% of successful episodes: checked at every control step of a long episode, a per-step threshold is crossed by chance. A per-episode calibration is the next thing to try; it is not tuned here after seeing these numbers.
-4. **Against the released SmolVLA checkpoints, the Meta-World specialist is level and LIBERO is unsettled.** LeRobot's own evaluator ran `lerobot/smolvla_metaworld` on our ten Meta-World tasks: 58.0% over 100 episodes, against 60.0% for our Meta-World specialist. Its initial positions differ from ours, so this compares levels, not paired episodes. `HuggingFaceVLA/smolvla_libero` finished only task 0 within the time limit, because it queries the policy at every step (126 s per episode). On our 20 initial states for that task it scored 50.0%, where our four runs score 70–90% (+30 to +40 points for the joint and specialist runs, with intervals above zero). Task 0 is our easiest LIBERO task: the specialist scores 90% on it and 30.5% overall. So this shows the simulator and initial states behave the same for a model we did not train; it does not rank the models on LIBERO-Spatial.
+## Planned vs built
 
-### What the experiments test
+The [specification](docs/report.md#the-plan) set seven hypotheses and nine experiments. The two-day build ran the core of them; the rest is listed, with the reason, in [docs/report.md](docs/report.md) and [DECISIONS.md](DECISIONS.md).
 
-| Comparison | Question |
+| Part | Status |
 |---|---|
-| Specialist per robot vs one joint checkpoint | Does sharing one model cost either robot anything? |
-| Joint, aligned by meaning vs padded by index | Does putting Meta-World's gripper in the gripper slot matter, especially on grasping tasks? |
-| Two training seeds of the joint model | How large is the noise floor? Differences smaller than it are not claimed. |
-| World model vs copy-current and shuffled actions | Does the world model use the actions at all? |
-| Surprise vs eventual failure | Does surprise early in an episode predict failure, and how far ahead? |
-
-Evaluation uses 20 fixed initial states per task, shared by every variant, so comparisons are paired: 10 LIBERO-Spatial tasks on a Franka (7-D actions) and 10 Meta-World tasks on a Sawyer (4-D actions). Intervals are Wilson intervals per run; differences use a paired bootstrap over (task, initial state).
-
-### Limits
-
-This is a two-day build on free Kaggle T4s. Seeds are few (one per specialist, two for the joint model), training runs are a few hours each, and everything is in simulation. The settings, and every place they differ from the original design, are listed in [DECISIONS.md](DECISIONS.md).
+| Schema, mapper, normalizer, masked loss | Built and unit-tested (gate G1) |
+| Specialist vs joint (H1), aligned vs padded (H2) | Run: 5 policies, 1,600 rollouts |
+| Latent world model, detached (G6) and surprise (H5) | Built; passes G6; surprise is weak |
+| SmolVLA baseline (RQ1) | Released checkpoints evaluated, not fine-tuned |
+| Conditioning study none / token / FiLM (H4), mixing (RQ5), low-data transfer (H3) | Code for conditioning and mixing exists; not run |
+| Candidate selection with a scorer and an oracle (H6), world-model loss (H7) | Not built |
+| Three seeds per headline variant | One per specialist, two for the joint model |
 
 ## Repository
 
@@ -144,17 +185,21 @@ crossvla/
   control/      controller: observation -> native action chunk (+ world-model prediction)
   eval/         simulator adapters, rollouts, statistics, surprise metrics, tables
   train.py, train_world_model.py
-scripts/        probe, cache_features, train, train_world_model, evaluate, analyze_surprise, make_tables
+scripts/        probe, cache_features, train, train_world_model, evaluate, analyze_surprise, make_tables, make_figures
 configs/        robots/, experiments/, eval/init_states.yaml
-kaggle/         the exact notebook cells for every job
+results/        runs/ (configs, logs, per-episode results), reference/ (released SmolVLA), tables.md
+docs/           report.md, diagrams/ (drawn), figures/ (generated)
+kaggle/         the exact notebook cells for every GPU job
 tests/          unit tests; they run offline on a CPU with a tiny stand-in backbone
 ```
 
 ## Reproduce
 
 ```bash
-pip install -e ".[model,sim,test]"
+pip install -e ".[model,sim,test,figures]"
 pytest
+python scripts/make_tables.py --readme README.md
+python scripts/make_figures.py
 ```
 
 GPU jobs (probe, feature cache, training, evaluation) are listed with their exact commands in [kaggle/README.md](kaggle/README.md). Each run directory records its resolved config, git commit, dataset revisions, schema hashes and seed.
@@ -165,12 +210,12 @@ GPU jobs (probe, feature cache, training, evaluation) are listed with their exac
 2. Cache its features: `python scripts/cache_features.py --robot configs/robots/<robot>.yaml`.
 3. List it under `robots:` in an experiment config.
 
-The model gets one new embedding row. The padded Meta-World variant ([sawyer_metaworld_padded.yaml](configs/robots/sawyer_metaworld_padded.yaml)) is the same robot under a different schema, which is how the alignment experiment changes nothing but the schema.
+The model gets one new embedding row; nothing else changes.
 
-## Roadmap
+## Next steps, in order of what they would settle
 
-- SmolVLA fine-tuned through LeRobot as the external baseline.
-- Conditioning study (none vs token vs FiLM), mixture study, and low-data transfer (Meta-World at 10 demos per task, with and without LIBERO).
-- Candidate selection: sample K chunks, score each predicted future with a progress scorer, and compare against an oracle that tries every candidate in simulation.
-- World-model loss as an auxiliary training signal for the policy.
-- A third embodiment by schema only (PushT, absolute targets), surprise-triggered recovery, and CPU export.
+1. Joint model at 40,000 steps, so each robot gets as many updates as its specialist: separates interference from under-training (H1).
+2. A second padded seed and a third seed everywhere: settles H2.
+3. Per-episode surprise calibration, fixed before looking at rollouts (H5).
+4. Conditioning none vs token vs FiLM, and Sawyer-weighted mixing (H4, RQ5): the code exists, each is one config.
+5. Candidate selection against an oracle (H6), then the world-model auxiliary loss (H7).
