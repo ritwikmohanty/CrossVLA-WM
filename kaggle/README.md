@@ -155,6 +155,7 @@ A ceiling for the success rates above, and a check that the simulators behave: L
 ```bash
 %%bash
 cd /tmp/CrossVLA-WM
+command -v lerobot-eval > /dev/null || { echo "lerobot-eval missing: the install in cell 1 failed"; exit 1; }
 TASKS=reach-v3,button-press-topdown-v3,door-open-v3,drawer-open-v3,drawer-close-v3,window-open-v3,window-close-v3,peg-insert-side-v3,bin-picking-v3,basketball-v3
 date
 (export CUDA_VISIBLE_DEVICES=0; printf 'N\n' | timeout 80m lerobot-eval --policy.path=HuggingFaceVLA/smolvla_libero --policy.device=cuda --env.type=libero --env.task=libero_spatial --eval.n_episodes=20 --eval.batch_size=10 --output_dir=/kaggle/working/smolvla_libero) > /kaggle/working/smolvla_libero.log 2>&1 &
@@ -164,7 +165,7 @@ date
 tail -n 4 /kaggle/working/smolvla_*.log
 ```
 
-The `timeout` keeps the session under 90 minutes; each run writes `eval_info.json` (per-task successes) when it finishes.
+The `timeout` keeps the session under 90 minutes; each run writes `eval_info.json` (per-task successes) when it finishes. Run it only as a commit: a second install in the same editor session leaves pip half-way through replacing the CUDA libraries (`Ignoring invalid distribution ~vidia-...`), and `lerobot-eval` is never installed.
 
 ## Analysis and tables
 
