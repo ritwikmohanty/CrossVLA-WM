@@ -1,0 +1,6 @@
+# E3: joint_semantic without embodiment conditioning; only masks and normalization tell the robots apart.
+base: ../base.yaml
+name: joint_none
+robots: [configs/robots/franka_libero.yaml, configs/robots/sawyer_metaworld.yaml]
+model:
+  conditioning: none

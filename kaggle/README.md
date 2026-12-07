@@ -180,3 +180,49 @@ Then download each run directory **without** `checkpoint.pt` into `results/runs/
 ```bash
 python scripts/make_tables.py --readme README.md
 ```
+
+## Round 2: conditioning, more seeds, a longer joint run
+
+Inputs come from two private Kaggle datasets uploaded once from a Mac (uploads cost no GPU quota):
+
+| Dataset | Upload | Holds |
+|---|---|---|
+| `crossvla-cache` | the cache notebook's output zip | `cache.tar` (feature cache, about 5 GB) |
+| `crossvla-runs` | `crossvla-runs.zip` | the round-1 checkpoints and `world_model_s0_20261213-141121` |
+
+### Meta-World on a CPU session: timing check
+
+CPU sessions do not use GPU quota. Notebook settings: Accelerator **None**, Internet on, `GITHUB_TOKEN` ticked, `crossvla-runs` attached. Cell 1 is the setup cell with `osmesa` for both variables (EGL needs a GPU). Cell 2 times two 500-step episodes of the hardest case (a task that usually fails):
+
+```bash
+%%bash
+cd /tmp/CrossVLA-WM
+R=$(dirname $(find -L /kaggle/input -path "*joint_semantic_s0_20261213-103518*" -name meta.json | head -1))
+mkdir -p /kaggle/working/runs && cp -r $R /kaggle/working/runs/
+time python scripts/evaluate.py --run /kaggle/working/runs/$(basename $R) --robot sawyer_metaworld --tasks 0 --num-inits 2 --device cpu
+```
+
+If `real` is under about 4 minutes, a full Meta-World evaluation (200 episodes) fits in one 12-hour CPU session.
+
+### GPU session 1: conditioning ablation (E3) and extra seeds
+
+Settings: **GPU T4 x2**, Internet on, `GITHUB_TOKEN` ticked, `crossvla-cache` and `crossvla-runs` attached. Cell 1 is the setup cell with the rendering lines (LIBERO evaluation needs EGL). Cell 2 trains two runs per GPU, then evaluates them on LIBERO with surprise logging; Meta-World evaluation happens later on CPU sessions.
+
+```bash
+%%bash
+cd /tmp/CrossVLA-WM
+tar -xf $(find -L /kaggle/input -name cache.tar | head -1) -C /tmp
+WM=$(dirname $(find -L /kaggle/input -path "*world_model_s0_20261213-141121*" -name meta.json | head -1))
+O=/kaggle/working/runs
+train() { python scripts/train.py --config configs/experiments/$1.yaml --seed $2 --set cache_dir=/tmp/cache runs_dir=$O; }
+libero() { printf 'N\n' | python scripts/evaluate.py --run $(ls -d $O/$1_s$2_* | tail -1) --robot franka_libero --world-model $WM; }
+date
+(export CUDA_VISIBLE_DEVICES=0; train joint_none 0 && train joint_token 0; libero joint_none 0; libero joint_token 0) > /kaggle/working/gpu0.log 2>&1 &
+(export CUDA_VISIBLE_DEVICES=1; train joint_semantic 2 && train joint_padded 1; libero joint_semantic 2; libero joint_padded 1) > /kaggle/working/gpu1.log 2>&1 &
+wait
+date
+grep -c "success=" /kaggle/working/gpu*.log
+ls $O
+```
+
+Expected: about 8 hours (two 2.7-hour trainings and two LIBERO evaluations per GPU), and `grep -c` prints 400 per log. The output keeps the checkpoints, which the Meta-World CPU sessions attach next.

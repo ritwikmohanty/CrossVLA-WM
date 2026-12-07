@@ -34,8 +34,11 @@ def test_overfit_one_batch(store, tmp_path):  # G3 on the tiny backbone
     assert curve[-1] < 0.05 * curve[0]
 
 
-def test_checkpoint_round_trip(store, tmp_path):
-    run = train(tiny_cfg(store, tmp_path, steps=3))
+@pytest.mark.parametrize("conditioning", ["none", "token", "film"])  # E3 trains and reloads all three
+def test_checkpoint_round_trip(store, tmp_path, conditioning):
+    cfg = tiny_cfg(store, tmp_path, steps=3)
+    cfg.model.conditioning = conditioning
+    run = train(cfg)
     policy, robots = load_policy(run, "cpu")
     policy.eval()
     batch = make_batch(store, ("sawyer_metaworld",), size=2, tokenize=policy.backbone.tokenize)

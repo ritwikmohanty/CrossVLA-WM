@@ -1,0 +1,6 @@
+# E3: joint_semantic with the robot embedding as one extra input token instead of FiLM.
+base: ../base.yaml
+name: joint_token
+robots: [configs/robots/franka_libero.yaml, configs/robots/sawyer_metaworld.yaml]
+model:
+  conditioning: token
