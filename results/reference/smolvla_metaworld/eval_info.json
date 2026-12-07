@@ -1,0 +1,836 @@
+{
+  "per_task": [
+    {
+      "task_group": "reach-v3",
+      "task_id": 0,
+      "metrics": {
+        "sum_rewards": [
+          1363.355460740003,
+          1991.4814890183302,
+          679.310950745801,
+          2281.9207413632257,
+          3689.808270506657,
+          2022.0055123630868,
+          1898.0218610867219,
+          2009.734787117868,
+          3690.8718486022617,
+          1531.9099164290167
+        ],
+        "max_rewards": [
+          7.836048134142782,
+          7.61273327436003,
+          4.028259478096812,
+          10.0,
+          9.009477736588792,
+          9.340692530856023,
+          8.875132092523826,
+          6.657765331405439,
+          9.245256361003356,
+          6.259983140537501
+        ],
+        "successes": [
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "video_paths": [
+          "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_0.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_1.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_2.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_3.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_4.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_5.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_6.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_7.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_8.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_9.mp4"
+        ]
+      }
+    },
+    {
+      "task_group": "button-press-topdown-v3",
+      "task_id": 0,
+      "metrics": {
+        "sum_rewards": [
+          151.22210696250195,
+          155.67874589876547,
+          126.70733604151411,
+          128.7562485139172,
+          134.81404888251785,
+          171.04627234478744,
+          176.15807442379946,
+          180.8869570324375,
+          128.01935634334396,
+          140.52428817509582
+        ],
+        "max_rewards": [
+          3.3651657540329976,
+          4.310613530094663,
+          3.4172398511915905,
+          4.235184267782958,
+          3.4287743695286315,
+          3.470578310062063,
+          7.394033498917364,
+          6.998382809662755,
+          3.447525857667084,
+          3.430651444802563
+        ],
+        "successes": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "video_paths": [
+          "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_0.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_1.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_2.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_3.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_4.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_5.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_6.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_7.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_8.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_9.mp4"
+        ]
+      }
+    },
+    {
+      "task_group": "door-open-v3",
+      "task_id": 0,
+      "metrics": {
+        "sum_rewards": [
+          337.2239053795481,
+          266.6003079777294,
+          265.06480831046895,
+          1954.866787899111,
+          2209.345809249806,
+          273.88415787654367,
+          278.6236493156871,
+          279.1611798605146,
+          269.0754678345047,
+          363.98564002138676
+        ],
+        "max_rewards": [
+          10.0,
+          10.0,
+          10.0,
+          5.056365089995519,
+          5.951934404467849,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0
+        ],
+        "successes": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "video_paths": [
+          "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_0.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_1.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_2.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_3.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_4.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_5.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_6.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_7.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_8.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_9.mp4"
+        ]
+      }
+    },
+    {
+      "task_group": "drawer-open-v3",
+      "task_id": 0,
+      "metrics": {
+        "sum_rewards": [
+          347.92674280552933,
+          390.878463253879,
+          242.22801461016644,
+          481.5476340447488,
+          226.6306161577141,
+          238.90497786519714,
+          538.5520417462883,
+          271.54721533186466,
+          299.08930742584084,
+          334.3288684973825
+        ],
+        "max_rewards": [
+          9.4383674580204,
+          8.916452975571314,
+          6.890838769346459,
+          1.638276704620409,
+          6.680673646041596,
+          7.196537459001605,
+          2.1524798617219454,
+          7.718339225684039,
+          8.034171961776394,
+          9.00985348208771
+        ],
+        "successes": [
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        "video_paths": [
+          "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_0.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_1.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_2.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_3.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_4.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_5.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_6.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_7.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_8.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_9.mp4"
+        ]
+      }
+    },
+    {
+      "task_group": "drawer-close-v3",
+      "task_id": 0,
+      "metrics": {
+        "sum_rewards": [
+          11.394745716685028,
+          26.223767840207604,
+          11.91202431263032,
+          11.45978757150262,
+          29.154626161265796,
+          45.88899965253504,
+          11.132421633880355,
+          44.98038915009886,
+          12.203995010030827,
+          23.543468265608787
+        ],
+        "max_rewards": [
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0
+        ],
+        "successes": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "video_paths": [
+          "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_0.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_1.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_2.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_3.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_4.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_5.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_6.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_7.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_8.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_9.mp4"
+        ]
+      }
+    },
+    {
+      "task_group": "window-open-v3",
+      "task_id": 0,
+      "metrics": {
+        "sum_rewards": [
+          67.8798608043345,
+          215.0191679794147,
+          52.14825988314933,
+          129.23630791139828,
+          92.19596198542935,
+          167.44019359838614,
+          197.13718391712365,
+          122.479819156932,
+          89.3090855235659,
+          89.2743578153104
+        ],
+        "max_rewards": [
+          2.392020745632191,
+          0.631868828950028,
+          1.7837849497180245,
+          1.9912704217851744,
+          4.790425707852435,
+          0.6118179173718983,
+          0.5692458911315343,
+          0.5651370903240198,
+          4.536912218118465,
+          3.8515859876877663
+        ],
+        "successes": [
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "video_paths": [
+          "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_0.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_1.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_2.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_3.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_4.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_5.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_6.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_7.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_8.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_9.mp4"
+        ]
+      }
+    },
+    {
+      "task_group": "window-close-v3",
+      "task_id": 0,
+      "metrics": {
+        "sum_rewards": [
+          199.38941751070232,
+          106.92640767532222,
+          119.75942484491375,
+          128.17379957237173,
+          132.59794376740706,
+          116.68734591780336,
+          121.42977840284803,
+          124.65136509655927,
+          125.96293183099706,
+          128.14486264556191
+        ],
+        "max_rewards": [
+          0.989377518298023,
+          5.451208946483144,
+          6.486888382600121,
+          6.783094159697793,
+          7.2231588395484625,
+          7.355934812951077,
+          9.742801710484354,
+          7.788754115313487,
+          6.946760929652431,
+          6.977950118117253
+        ],
+        "successes": [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "video_paths": [
+          "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_0.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_1.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_2.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_3.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_4.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_5.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_6.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_7.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_8.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_9.mp4"
+        ]
+      }
+    },
+    {
+      "task_group": "peg-insert-side-v3",
+      "task_id": 0,
+      "metrics": {
+        "sum_rewards": [
+          284.5956298346275,
+          1003.450841181103,
+          17.844517823148887,
+          103.49144488774576,
+          15.229401454599113,
+          14.369592950874978,
+          296.5524115489734,
+          10.795526679555891,
+          22.360364446769424,
+          472.95826880639606
+        ],
+        "max_rewards": [
+          4.279248334160894,
+          3.7433958525328928,
+          0.08045651330552517,
+          10.0,
+          1.7866218000516276,
+          1.8867713596807243,
+          10.0,
+          1.432281764871468,
+          1.7696666117995434,
+          4.8343947002174215
+        ],
+        "successes": [
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "video_paths": [
+          "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_0.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_1.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_2.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_3.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_4.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_5.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_6.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_7.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_8.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_9.mp4"
+        ]
+      }
+    },
+    {
+      "task_group": "bin-picking-v3",
+      "task_id": 0,
+      "metrics": {
+        "sum_rewards": [
+          12.573889878840276,
+          103.88437371803244,
+          15.406091708284706,
+          11.007139130516812,
+          691.8025083289272,
+          36.37038848740531,
+          17.847739135757173,
+          12.610053941500045,
+          32.595847817801996,
+          28.404907784499564
+        ],
+        "max_rewards": [
+          0.1359522044658661,
+          10.0,
+          0.12037595312075386,
+          0.11990047051099857,
+          5.837550640106201,
+          10.0,
+          0.12249976552767765,
+          0.13755011558532715,
+          10.0,
+          10.0
+        ],
+        "successes": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          true
+        ],
+        "video_paths": [
+          "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_0.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_1.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_2.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_3.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_4.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_5.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_6.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_7.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_8.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_9.mp4"
+        ]
+      }
+    },
+    {
+      "task_group": "basketball-v3",
+      "task_id": 0,
+      "metrics": {
+        "sum_rewards": [
+          29.459882550281975,
+          9.543796851813159,
+          5.940864126293402,
+          31.648706359574437,
+          4.678613791319346,
+          41.435456830313086,
+          17.534142805432282,
+          10.40062029997667,
+          6.8512312865859375,
+          22.66054484028141
+        ],
+        "max_rewards": [
+          0.12649396061897278,
+          0.10960910908780512,
+          0.11259315978265697,
+          0.09554266478939838,
+          0.11018817753028347,
+          2.3178899145366825,
+          0.10401891081872189,
+          0.1053138128199392,
+          0.10808981729236014,
+          1.9095980071419385
+        ],
+        "successes": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "video_paths": [
+          "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_0.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_1.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_2.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_3.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_4.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_5.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_6.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_7.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_8.mp4",
+          "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_9.mp4"
+        ]
+      }
+    }
+  ],
+  "per_group": {
+    "reach-v3": {
+      "avg_sum_reward": 2115.842083797297,
+      "avg_max_reward": 7.886534807951456,
+      "pc_success": 10.0,
+      "n_episodes": 10,
+      "video_paths": [
+        "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_0.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_1.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_2.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_3.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_4.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_5.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_6.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_7.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_8.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_9.mp4"
+      ]
+    },
+    "button-press-topdown-v3": {
+      "avg_sum_reward": 149.38134346186808,
+      "avg_max_reward": 4.3498149693742665,
+      "pc_success": 100.0,
+      "n_episodes": 10,
+      "video_paths": [
+        "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_0.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_1.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_2.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_3.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_4.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_5.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_6.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_7.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_8.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_9.mp4"
+      ]
+    },
+    "door-open-v3": {
+      "avg_sum_reward": 649.78317137253,
+      "avg_max_reward": 9.100829949446338,
+      "pc_success": 80.0,
+      "n_episodes": 10,
+      "video_paths": [
+        "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_0.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_1.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_2.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_3.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_4.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_5.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_6.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_7.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_8.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_9.mp4"
+      ]
+    },
+    "drawer-open-v3": {
+      "avg_sum_reward": 337.1633881738611,
+      "avg_max_reward": 6.767599154387187,
+      "pc_success": 80.0,
+      "n_episodes": 10,
+      "video_paths": [
+        "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_0.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_1.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_2.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_3.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_4.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_5.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_6.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_7.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_8.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_9.mp4"
+      ]
+    },
+    "drawer-close-v3": {
+      "avg_sum_reward": 22.789422531444522,
+      "avg_max_reward": 10.0,
+      "pc_success": 100.0,
+      "n_episodes": 10,
+      "video_paths": [
+        "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_0.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_1.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_2.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_3.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_4.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_5.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_6.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_7.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_8.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_9.mp4"
+      ]
+    },
+    "window-open-v3": {
+      "avg_sum_reward": 122.21201985750444,
+      "avg_max_reward": 2.1724069758571534,
+      "pc_success": 60.0,
+      "n_episodes": 10,
+      "video_paths": [
+        "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_0.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_1.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_2.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_3.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_4.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_5.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_6.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_7.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_8.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_9.mp4"
+      ]
+    },
+    "window-close-v3": {
+      "avg_sum_reward": 130.37232772644867,
+      "avg_max_reward": 6.574592953314614,
+      "pc_success": 90.0,
+      "n_episodes": 10,
+      "video_paths": [
+        "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_0.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_1.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_2.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_3.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_4.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_5.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_6.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_7.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_8.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_9.mp4"
+      ]
+    },
+    "peg-insert-side-v3": {
+      "avg_sum_reward": 224.1647999613794,
+      "avg_max_reward": 3.98128369366201,
+      "pc_success": 20.0,
+      "n_episodes": 10,
+      "video_paths": [
+        "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_0.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_1.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_2.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_3.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_4.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_5.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_6.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_7.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_8.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_9.mp4"
+      ]
+    },
+    "bin-picking-v3": {
+      "avg_sum_reward": 96.25029399315653,
+      "avg_max_reward": 4.647382914931683,
+      "pc_success": 40.0,
+      "n_episodes": 10,
+      "video_paths": [
+        "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_0.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_1.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_2.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_3.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_4.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_5.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_6.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_7.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_8.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_9.mp4"
+      ]
+    },
+    "basketball-v3": {
+      "avg_sum_reward": 18.015385974187172,
+      "avg_max_reward": 0.5099337534418759,
+      "pc_success": 0.0,
+      "n_episodes": 10,
+      "video_paths": [
+        "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_0.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_1.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_2.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_3.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_4.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_5.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_6.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_7.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_8.mp4",
+        "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_9.mp4"
+      ]
+    }
+  },
+  "overall": {
+    "avg_sum_reward": 386.59742368496774,
+    "avg_max_reward": 5.599037917236659,
+    "pc_success": 57.99999999999999,
+    "n_episodes": 100,
+    "eval_s": 964.5549437999725,
+    "eval_ep_s": 9.64554944753647,
+    "video_paths": [
+      "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_0.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_1.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_2.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_3.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_4.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_5.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_6.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_7.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_8.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/reach-v3_0/eval_episode_9.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_0.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_1.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_2.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_3.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_4.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_5.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_6.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_7.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_8.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/button-press-topdown-v3_0/eval_episode_9.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_0.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_1.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_2.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_3.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_4.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_5.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_6.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_7.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_8.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/door-open-v3_0/eval_episode_9.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_0.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_1.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_2.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_3.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_4.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_5.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_6.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_7.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_8.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-open-v3_0/eval_episode_9.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_0.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_1.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_2.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_3.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_4.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_5.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_6.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_7.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_8.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/drawer-close-v3_0/eval_episode_9.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_0.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_1.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_2.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_3.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_4.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_5.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_6.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_7.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_8.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-open-v3_0/eval_episode_9.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_0.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_1.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_2.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_3.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_4.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_5.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_6.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_7.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_8.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/window-close-v3_0/eval_episode_9.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_0.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_1.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_2.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_3.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_4.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_5.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_6.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_7.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_8.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/peg-insert-side-v3_0/eval_episode_9.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_0.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_1.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_2.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_3.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_4.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_5.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_6.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_7.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_8.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/bin-picking-v3_0/eval_episode_9.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_0.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_1.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_2.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_3.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_4.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_5.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_6.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_7.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_8.mp4",
+      "/kaggle/working/smolvla_metaworld/videos/basketball-v3_0/eval_episode_9.mp4"
+    ]
+  }
+}

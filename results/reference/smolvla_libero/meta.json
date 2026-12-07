@@ -1,0 +1,7 @@
+{
+  "policy": "HuggingFaceVLA/smolvla_libero",
+  "robot": "franka_libero",
+  "tasks": [0],
+  "paired_init_ids": true,
+  "note": "lerobot-eval 0.4.4, --env.task_ids=[0] --eval.n_episodes=20 --eval.batch_size=10: sub-environment j starts from initial state j and then j + 10. Tasks 1-9 did not finish inside the 80-minute limit (126 s per episode: the policy is queried every step)."
+}

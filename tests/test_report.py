@@ -2,7 +2,7 @@ import json
 
 import yaml
 
-from crossvla.eval.report import load_runs, render, replace_block
+from crossvla.eval.report import load_references, load_runs, render, replace_block
 
 
 def fake_run(root, name, experiment, seed, robot, successes):
@@ -36,3 +36,28 @@ def test_readme_block_replaced_only():
     readme = "intro\n<!-- results:start -->\nold\n<!-- results:end -->\noutro\n"
     out = replace_block(readme, "new table")
     assert out == "intro\n<!-- results:start -->\nnew table\n<!-- results:end -->\noutro\n"
+
+
+def fake_reference(root, robot, tasks, successes, paired):
+    ref = root / f"ref_{robot}"
+    ref.mkdir(parents=True)
+    meta = {"policy": "org/released", "robot": robot, "tasks": tasks, "paired_init_ids": paired}
+    (ref / "meta.json").write_text(json.dumps(meta))
+    per_task = [{"task_group": "suite", "task_id": t, "metrics": {"successes": row}}
+                for t, row in zip(tasks, successes)]
+    (ref / "eval_info.json").write_text(json.dumps({"per_task": per_task}))
+
+
+def test_reference_paired_only_on_its_tasks(tmp_path):
+    fake_run(tmp_path / "runs", "spec_libero_s0_a", "spec_libero", 0, "franka_libero", [[True, True], [False, False]])
+    fake_reference(tmp_path / "ref", "franka_libero", [0], [[True, False]], paired=True)
+    text = render(load_runs(tmp_path / "runs"), load_references(tmp_path / "ref"))
+    row = next(line for line in text.splitlines() if "spec_libero s0" in line)
+    assert "100.0%" in row and "+50.0" in row  # task 0 only, paired by initial state
+
+
+def test_reference_not_paired_when_initial_states_differ(tmp_path):
+    fake_run(tmp_path / "runs", "spec_metaworld_s0_a", "spec_metaworld", 0, "sawyer_metaworld", [[True, False]])
+    fake_reference(tmp_path / "ref", "sawyer_metaworld", [0], [[True, True, True]], paired=False)
+    text = render(load_runs(tmp_path / "runs"), load_references(tmp_path / "ref"))
+    assert "not paired" in next(line for line in text.splitlines() if "spec_metaworld s0" in line)

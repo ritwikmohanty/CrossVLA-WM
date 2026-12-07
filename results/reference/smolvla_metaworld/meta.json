@@ -1,0 +1,7 @@
+{
+  "policy": "lerobot/smolvla_metaworld",
+  "robot": "sawyer_metaworld",
+  "tasks": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "paired_init_ids": false,
+  "note": "lerobot-eval 0.4.4, the ten tasks of configs/robots/sawyer_metaworld.yaml in that order, 10 episodes each, 500 steps; --rename_map maps observation.image to observation.images.camera1. LeRobot seeds the episodes, not our initial states, so episodes do not pair with ours."
+}

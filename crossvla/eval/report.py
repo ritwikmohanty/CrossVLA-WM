@@ -38,6 +38,28 @@ class Run:
         return json.loads(path.read_text()) if path.exists() else None
 
 
+@dataclass
+class Reference:
+    """A released checkpoint scored by LeRobot's own evaluator (its eval_info.json), on some of our tasks."""
+    policy: str
+    robot: str
+    paired: bool  # episode i started from our initial state i, so episodes pair with ours
+    successes: dict[tuple[int, int], float]  # (task, initial state or episode index) -> success
+
+
+def load_references(root: Path) -> list[Reference]:
+    """Each folder holds LeRobot's eval_info.json files and a meta.json naming the policy, the robot, our task index
+    for each evaluated task in file order, and whether episode i used our initial state i."""
+    refs = []
+    for meta_path in sorted(Path(root).glob("*/meta.json")):
+        meta = json.loads(meta_path.read_text())
+        entries = [t for f in sorted(meta_path.parent.rglob("eval_info.json")) for t in json.loads(f.read_text())["per_task"]]
+        successes = {(task, i): float(s) for task, entry in zip(meta["tasks"], entries, strict=True)
+                     for i, s in enumerate(entry["metrics"]["successes"])}
+        refs.append(Reference(meta["policy"], meta["robot"], meta["paired_init_ids"], successes))
+    return refs
+
+
 def family(robot: str) -> str:
     """Schema variants of one robot (e.g. the padded Sawyer) share its simulator and initial states."""
     return robot.removesuffix("_padded")
@@ -112,6 +134,38 @@ def comparison_table(runs: list[Run]) -> str:
     return _table(header, comparison_rows(runs))
 
 
+def reference_table(runs: list[Run], refs: list[Reference]) -> str:
+    """Each released checkpoint next to our runs on the same tasks; paired by initial state where LeRobot used ours."""
+    rows = []
+    for ref in refs:
+        tasks = sorted({task for task, _ in ref.successes})
+        span = f"{tasks[0]}–{tasks[-1]}" if len(tasks) > 1 and tasks == list(range(tasks[0], tasks[-1] + 1)) else ", ".join(map(str, tasks))
+
+        def row(model: str, outcomes: list[float], difference: str) -> list:
+            k, n = int(sum(outcomes)), len(outcomes)
+            lo, hi = wilson_interval(k, n)
+            return [model, ref.robot, span, f"{100 * k / n:.1f}%", f"{100 * lo:.1f}–{100 * hi:.1f}", n, difference]
+
+        rows.append(row(f"released SmolVLA `{ref.policy}`", list(ref.successes.values()), "—"))
+        for run in runs:
+            ours = {(e["task_index"], e["init_id"]): float(e["success"])
+                    for robot in run.robots() if family(robot) == ref.robot
+                    for e in run.episodes(robot) if e["task_index"] in tasks}
+            if not ours:
+                continue
+            if ref.paired:
+                keys = sorted(set(ours) & set(ref.successes))
+                diff, lo, hi = paired_bootstrap(np.array([ours[k] for k in keys]), np.array([ref.successes[k] for k in keys]))
+                rows.append(row(f"{run.experiment} s{run.seed}", [ours[k] for k in keys],
+                                f"{100 * diff:+.1f} ({100 * lo:+.1f} to {100 * hi:+.1f})"))
+            else:
+                unpaired = "not paired: different initial states"
+                rows.append(row(f"{run.experiment} s{run.seed}", list(ours.values()), unpaired))
+    header = ["Model", "Robot", "Tasks", "Success", "95% CI (Wilson)", "Episodes",
+              "Ours − released (paired bootstrap)"]
+    return _table(header, rows)
+
+
 def heldout_table(runs: list[Run]) -> str:
     rows = []
     for run in runs:
@@ -144,10 +198,11 @@ def surprise_table(runs: list[Run]) -> str:
     return _table(header, rows)
 
 
-def render(runs: list[Run]) -> str:
+def render(runs: list[Run], refs: list[Reference] = ()) -> str:
     sections = [
         ("Success rate", success_table(runs)),
         ("Paired differences", comparison_table(runs)),
+        ("Released SmolVLA checkpoints on the same tasks", reference_table(runs, list(refs))),
         ("Held-out demonstrations", heldout_table(runs)),
         ("World model against its baselines (cosine error, lower is better)", world_model_table(runs)),
         ("Surprise as a failure predictor", surprise_table(runs)),
