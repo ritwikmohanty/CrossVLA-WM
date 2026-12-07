@@ -156,16 +156,18 @@ A ceiling for the success rates above, and a check that the simulators behave: L
 %%bash
 cd /tmp/CrossVLA-WM
 command -v lerobot-eval > /dev/null || { echo "lerobot-eval missing: the install in cell 1 failed"; exit 1; }
-TASKS=reach-v3,button-press-topdown-v3,door-open-v3,drawer-open-v3,drawer-close-v3,window-open-v3,window-close-v3,peg-insert-side-v3,bin-picking-v3,basketball-v3
+export PYTHONUNBUFFERED=1 OUT=/kaggle/working
+export TASKS=reach-v3,button-press-topdown-v3,door-open-v3,drawer-open-v3,drawer-close-v3,window-open-v3,window-close-v3,peg-insert-side-v3,bin-picking-v3,basketball-v3
 date
-(export CUDA_VISIBLE_DEVICES=0; printf 'N\n' | timeout 80m lerobot-eval --policy.path=HuggingFaceVLA/smolvla_libero --policy.device=cuda --env.type=libero --env.task=libero_spatial --eval.n_episodes=20 --eval.batch_size=10 --output_dir=/kaggle/working/smolvla_libero) > /kaggle/working/smolvla_libero.log 2>&1 &
-(export CUDA_VISIBLE_DEVICES=1; timeout 80m lerobot-eval --policy.path=lerobot/smolvla_metaworld --policy.device=cuda --env.type=metaworld --env.task=$TASKS --env.episode_length=500 --eval.n_episodes=10 --eval.batch_size=10 --output_dir=/kaggle/working/smolvla_metaworld) > /kaggle/working/smolvla_metaworld.log 2>&1 &
+(export CUDA_VISIBLE_DEVICES=0; timeout 80m bash -c 'for t in 0 1 2 3 4 5 6 7 8 9; do printf "N\n" | lerobot-eval --policy.path=HuggingFaceVLA/smolvla_libero --policy.device=cuda --env.type=libero --env.task=libero_spatial --env.task_ids="[$t]" --eval.n_episodes=20 --eval.batch_size=10 --output_dir=$OUT/smolvla_libero/task$t; done') > $OUT/smolvla_libero.log 2>&1 &
+(export CUDA_VISIBLE_DEVICES=1; timeout 80m lerobot-eval --policy.path=lerobot/smolvla_metaworld --policy.device=cuda --env.type=metaworld --env.task=$TASKS --env.episode_length=500 --eval.n_episodes=10 --eval.batch_size=10 --rename_map='{"observation.image": "observation.images.camera1"}' --output_dir=$OUT/smolvla_metaworld) > $OUT/smolvla_metaworld.log 2>&1 &
 wait
 date
-tail -n 4 /kaggle/working/smolvla_*.log
+grep -h "Traceback\|Error" $OUT/smolvla_*.log | sort | uniq -c | head
+python -c "import json, glob; [print(p, json.load(open(p))['overall']['pc_success']) for p in sorted(glob.glob('$OUT/smolvla_*/**/eval_info.json', recursive=True))]"
 ```
 
-The `timeout` keeps the session under 90 minutes; each run writes `eval_info.json` (per-task successes) when it finishes. Run it only as a commit: a second install in the same editor session leaves pip half-way through replacing the CUDA libraries (`Ignoring invalid distribution ~vidia-...`), and `lerobot-eval` is never installed.
+LIBERO runs one task per process: LeRobot builds every task's simulators before the first episode, and all ten tasks at once (100 renderers) ran the session out of memory. Each task still sees initial states 0–19 (ten parallel environments, each reset twice with a stride of ten). The Meta-World checkpoint names its camera `observation.images.camera1`, hence the `--rename_map`. The `timeout` keeps the session under 90 minutes; finished LIBERO tasks keep their `eval_info.json` even if a later one is cut off. Run it only as a commit: a second install in the same editor session leaves pip half-way through replacing the CUDA libraries (`Ignoring invalid distribution ~vidia-...`), and `lerobot-eval` is never installed.
 
 ## Analysis and tables
 
