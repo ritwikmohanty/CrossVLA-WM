@@ -12,7 +12,7 @@ This report sets the written plan against what the two-day build delivered. Ever
 
 ## The plan
 
-The [specification](https://claude.ai/artifact/1Tx1ECHCAp5NJmtEQx167R) asked whether a 0.5B-parameter model on free GPUs can share what two robots have in common, keep apart what differs, and know something about the consequences of its actions. It had three parts: a declared embodiment (schema, canonical slots, mapper, normalizer), one shared policy (SmolVLM2-500M, LoRA, flow-matching head, conditioning), and one latent world model used three ways (auxiliary loss, candidate selection, surprise). It set seven hypotheses, nine experiments (E0–E8), four stretch goals and six gates. The build plan ([DECISIONS.md](../DECISIONS.md), 2026-12-12) cut it to E1, E2, E6 (detached) and E8 to fit two days.
+The written specification asked whether a 0.5B-parameter model on free GPUs can share what two robots have in common, keep apart what differs, and know something about the consequences of its actions. It had three parts: a declared embodiment (schema, canonical slots, mapper, normalizer), one shared policy (SmolVLM2-500M, LoRA, flow-matching head, conditioning), and one latent world model used three ways (auxiliary loss, candidate selection, surprise). It set seven hypotheses, nine experiments (E0–E8), four stretch goals and six gates. The build plan ([DECISIONS.md](../DECISIONS.md), 2026-12-12) cut it to E1, E2, E6 (detached) and E8 to fit two days.
 
 ## Hypotheses
 
