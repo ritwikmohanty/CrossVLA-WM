@@ -1,0 +1,10 @@
+{
+  "threshold": 0.001801908016204834,
+  "early_steps": 4,
+  "episodes": 200,
+  "failures": 80,
+  "auroc": 0.6224999999999999,
+  "median_lead_steps": 468.0,
+  "false_alarm_rate": 0.7666666666666667,
+  "world_model": "world_model_s0_20261213-141121"
+}
