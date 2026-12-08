@@ -197,8 +197,15 @@ Settings: **GPU T4 x2**, Internet on, `GITHUB_TOKEN` ticked, `crossvla-cache` an
 ```bash
 %%bash
 cd /tmp/CrossVLA-WM
-tar -xf $(find -L /kaggle/input -name cache.tar | head -1) -C /tmp
-WM=$(dirname $(find -L /kaggle/input -path "*world_model_s0_20261213-141121*" -name meta.json | head -1))
+# Kaggle may keep cache.tar as uploaded or unpack it into a cache/ folder; accept either, stop if neither
+T=$(find -L /kaggle/input -name cache.tar | head -1)
+I=$(find -L /kaggle/input -path "*/franka_libero/index.json" | head -1)
+if [ -n "$T" ]; then tar -xf "$T" -C /tmp
+elif [ -n "$I" ]; then cp -r "$(dirname "$(dirname "$I")")" /tmp/cache
+else echo "no feature cache under /kaggle/input; attach crossvla-cache"; ls /kaggle/input/*; exit 1; fi
+ls /tmp/cache/franka_libero/index.json /tmp/cache/sawyer_metaworld/index.json || exit 1
+WM=$(dirname "$(find -L /kaggle/input -path "*world_model_s0_20261213-141121*" -name meta.json | head -1)")
+[ -e "$WM/checkpoint.pt" ] || { echo "world model not found; attach crossvla-runs"; exit 1; }
 O=/kaggle/working/runs
 train() { python scripts/train.py --config configs/experiments/$1.yaml --seed $2 --set cache_dir=/tmp/cache runs_dir=$O; }
 libero() { printf 'N\n' | python scripts/evaluate.py --run $(ls -d $O/$1_s$2_* | tail -1) --robot franka_libero --world-model $WM; }
@@ -208,10 +215,11 @@ date
 wait
 date
 grep -c "success=" /kaggle/working/gpu*.log
+tail -n 3 /kaggle/working/gpu*.log
 ls $O
 ```
 
-Expected: about 8 hours (two 2.7-hour trainings and two LIBERO evaluations per GPU), and `grep -c` prints 400 per log. The output keeps the checkpoints, which GPU session 3 attaches.
+The checks at the top stop the cell within minutes if an input is missing, before any training starts. Expected: about 8 hours (two 2.7-hour trainings and two LIBERO evaluations per GPU), and `grep -c` prints 400 per log. The output keeps the checkpoints, which GPU session 3 attaches.
 
 ### GPU session 3: Meta-World evaluation of the new runs
 
