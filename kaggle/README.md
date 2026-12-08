@@ -16,7 +16,7 @@ token = UserSecretsClient().get_secret("GITHUB_TOKEN")
 %env MUJOCO_GL=egl
 %env PYOPENGL_PLATFORM=egl
 ```
-If the script prints `egl: fails` and `osmesa: works`, set both variables to `osmesa` instead (CPU rendering, slower).
+If the script prints `egl: fails` and `osmesa: works`, set both variables to `osmesa` instead (CPU rendering, much slower; it crashes if TensorFlow is installed, so run `pip uninstall -y tensorflow` first).
 
 ```bash
 # 2. job (pick one, see below)
@@ -188,25 +188,11 @@ Inputs come from two private Kaggle datasets uploaded once from a Mac (uploads c
 | Dataset | Upload | Holds |
 |---|---|---|
 | `crossvla-cache` | the cache notebook's output zip | `cache.tar` (feature cache, about 5 GB) |
-| `crossvla-runs` | `crossvla-runs.zip` | the round-1 checkpoints and `world_model_s0_20261213-141121` |
-
-### Meta-World on a CPU session: timing check
-
-CPU sessions do not use GPU quota. Notebook settings: Accelerator **None**, Internet on, `GITHUB_TOKEN` ticked, `crossvla-runs` attached. Cell 1 is the setup cell with `osmesa` for both variables (EGL needs a GPU). Cell 2 times two 500-step episodes of the hardest case (a task that usually fails):
-
-```bash
-%%bash
-cd /tmp/CrossVLA-WM
-R=$(dirname $(find -L /kaggle/input -path "*joint_semantic_s0_20261213-103518*" -name meta.json | head -1))
-mkdir -p /kaggle/working/runs && cp -r $R /kaggle/working/runs/
-time python scripts/evaluate.py --run /kaggle/working/runs/$(basename $R) --robot sawyer_metaworld --tasks 0 --num-inits 2 --device cpu
-```
-
-If `real` is under about 4 minutes, a full Meta-World evaluation (200 episodes) fits in one 12-hour CPU session.
+| `crossvla-runs` (any name works; cells find runs by name) | `crossvla-runs.zip` | the round-1 checkpoints and `world_model_s0_20261213-141121` |
 
 ### GPU session 1: conditioning ablation (E3) and extra seeds
 
-Settings: **GPU T4 x2**, Internet on, `GITHUB_TOKEN` ticked, `crossvla-cache` and `crossvla-runs` attached. Cell 1 is the setup cell with the rendering lines (LIBERO evaluation needs EGL). Cell 2 trains two runs per GPU, then evaluates them on LIBERO with surprise logging; Meta-World evaluation happens later on CPU sessions.
+Settings: **GPU T4 x2**, Internet on, `GITHUB_TOKEN` ticked, `crossvla-cache` and `crossvla-runs` attached. Cell 1 is the setup cell with the rendering lines (LIBERO evaluation needs EGL). Cell 2 trains two runs per GPU, then evaluates them on LIBERO with surprise logging; Meta-World evaluation is GPU session 3.
 
 ```bash
 %%bash
@@ -225,4 +211,23 @@ grep -c "success=" /kaggle/working/gpu*.log
 ls $O
 ```
 
-Expected: about 8 hours (two 2.7-hour trainings and two LIBERO evaluations per GPU), and `grep -c` prints 400 per log. The output keeps the checkpoints, which the Meta-World CPU sessions attach next.
+Expected: about 8 hours (two 2.7-hour trainings and two LIBERO evaluations per GPU), and `grep -c` prints 400 per log. The output keeps the checkpoints, which GPU session 3 attaches.
+
+### GPU session 3: Meta-World evaluation of the new runs
+
+Settings: **GPU T4 x2**, Internet on, `GITHUB_TOKEN` ticked. Inputs: `crossvla-runs` (for the world model) and the outputs of GPU sessions 1 and 2 (**Add Input → Your Work → Notebooks**). Cell 1 is the setup cell with the rendering lines. `kaggle/evaluate_metaworld.sh` finds every attached run with a Meta-World robot and no Meta-World results yet, and splits them over the two GPUs; round-1 runs and `spec_libero` runs are skipped.
+
+```bash
+%%bash
+cd /tmp/CrossVLA-WM
+WM=$(dirname $(find -L /kaggle/input -path "*world_model_s0_20261213-141121*" -name meta.json | head -1))
+date
+bash kaggle/evaluate_metaworld.sh /kaggle/input $WM /kaggle/working/runs
+date
+grep -c "success=" /kaggle/working/metaworld_gpu*.log
+cd /kaggle/working && tar -cf eval_metaworld_round2.tar runs/*/eval && rm -rf runs && ls -la
+```
+
+The first lines of output list the evaluations it will run. Each takes about 40 minutes for a joint model and about 20 for the Meta-World specialist (round-1 result times), so seven runs take about 3 hours. `grep -c` prints 200 per run on that GPU.
+
+Meta-World does not run on Kaggle CPU sessions in practice. Their software renderer crashed whenever TensorFlow, preinstalled on some images, was loaded in the same process; without TensorFlow it works, but two 500-step episodes took 8 min 44 s on 4 cores, so 200 episodes would not fit a 12-hour session.
