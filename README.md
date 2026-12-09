@@ -8,11 +8,12 @@ Built in two days, solo, on free Kaggle T4 GPUs. The design started as a written
 
 ![Success rate per model and robot](docs/figures/success.svg)
 
-Every model ran 200 episodes per robot: 10 tasks × 20 fixed initial states, the same states for every model.
+Every evaluation is 200 episodes: 10 tasks × 20 fixed initial states, the same states for every model. The round-2 models have run on LIBERO; their Meta-World evaluation is still to run.
 
-- **Sharing one checkpoint helped the Franka and hurt the Sawyer.** The joint model succeeds in 16.7 more LIBERO episodes per hundred than the LIBERO specialist, and 47.0 fewer Meta-World episodes than the Meta-World specialist. Both intervals exclude zero.
+- **Sharing one checkpoint helped the Franka and hurt the Sawyer.** The joint model succeeds in 24.4 more LIBERO episodes per hundred than the LIBERO specialist, and 47.0 fewer Meta-World episodes than the Meta-World specialist. Both intervals exclude zero. Training the joint model for twice as many steps adds 9.8 more on the Franka; its Meta-World result is pending.
 - **Aligning action dimensions by meaning beat padding them by index on the Sawyer** (+7.5 points), not measurably on the Franka (+3.2, interval spans zero). One padded seed on the Sawyer so far, so suggestive rather than settled.
-- **The world model learned how actions change the scene.** It beats both sanity baselines at every horizon. But its surprise signal predicts failure only slightly better than chance (AUROC 0.55–0.70 in ten of twelve evaluations).
+- **The world model learned how actions change the scene.** It beats both sanity baselines at every horizon. But its surprise signal predicts failure only slightly better than chance (AUROC 0.55–0.70 in ten of fourteen evaluations).
+- **Training the backbone with the world model's loss changed nothing measurable on the Franka** (+2.3 points, interval −4.2 to +8.8); Meta-World pending.
 - **The Meta-World specialist matches the released SmolVLA Meta-World checkpoint** in the same simulator (60.0% vs 58.0%, different initial positions), with a from-scratch action head.
 
 ## The problem
@@ -49,21 +50,27 @@ Every figure and table is generated from the run directories in [`results/runs`]
 
 ![Paired differences](docs/figures/differences.svg)
 
-Differences are paired: both models ran from the same 200 (task, initial state) pairs, and the interval comes from resampling those pairs. The grey rows are the noise floor, the same joint configuration trained with two seeds: about 5 points apart on each robot.
+Differences are paired: both models ran from the same 200 (task, initial state) pairs, and the interval comes from resampling those pairs. The grey rows are the noise floor, the same configuration trained with two seeds: 4.0 to 5.5 points apart for the joint models, 15.5 for the LIBERO specialist.
 
-The Franka gained 16.7 points from sharing; the Sawyer lost 47.0. Held-out demonstrations show the same split before any rollout: the joint models fit held-out LIBERO actions better than the LIBERO specialist (flow loss 0.162–0.172 vs 0.247) and held-out Meta-World actions worse than the Meta-World specialist (0.255–0.438 vs 0.174).
+The Franka gained 24.4 points from sharing; the Sawyer lost 47.0. Held-out demonstrations show the same split before any rollout: the joint models fit held-out LIBERO actions better than the LIBERO specialist (flow loss 0.162–0.172 vs 0.247–0.252) and held-out Meta-World actions worse than the Meta-World specialist (0.255–0.438 vs 0.173–0.174).
 
-**One confound is not separated.** Every run trained for 20,000 steps. The joint models split them by data size, 53% LIBERO and 47% Meta-World, so each robot got about half the updates its specialist got. The Sawyer's loss may be interference from the Franka data, too few updates, or both. A joint run with 40,000 steps is the test, and it was not run.
+Held-out loss does not settle a rollout result on its own. The two LIBERO specialist seeds fit held-out actions equally well (0.247 and 0.252) yet succeed in 30.5% and 15.0% of episodes, 15.5 points apart (interval −22.5 to −9.0). The specialist side of this comparison is the noisier one.
+
+**Training length, half separated.** A 20,000-step joint run splits its updates by data size, 53% LIBERO and 47% Meta-World, so each robot gets about half the updates its specialist gets. The Sawyer's loss may be interference from the Franka data, too few updates, or both. A joint run of 40,000 steps gives each robot about as many updates as its specialist. On the Franka it adds 9.8 points over the three 20,000-step seeds (interval +3.3 to +16.3, one seed); its held-out action error is lower (0.103 vs 0.115–0.120) although its held-out flow loss is higher (0.251 vs 0.163–0.172). The Sawyer half of the test waits on its Meta-World evaluation.
 
 ### Where the Sawyer lost, and why single tasks are noisy
 
 ![Success per task](docs/figures/per_task.svg)
 
-The joint models keep `drawer-close` (60–100%) but lose almost everything the specialist could do on doors and windows (specialist 90–100%, joint 0–15%). On the Franka, the two joint seeds disagree by up to 50 points on single tasks ("on the wooden cabinet": 5% vs 55%), which is why only the paired aggregates above are claimed.
+The joint models keep `drawer-close` (60–100%) but lose almost everything the specialist could do on doors and windows (specialist 90–100%, joint 0–15%). On the Franka, the two specialist seeds disagree by 80 points on one task ("on the cookie box": 85% vs 5%) and the three joint seeds by up to 55 ("on the wooden cabinet": 5%, 55% and 0%), which is why only the paired aggregates above are claimed.
 
 ### H2. Aligned by meaning vs padded by index
 
 +7.5 points on the Sawyer (interval +2.8 to +12.2; each joint seed beats the padded run on its own), +3.2 on the Franka (−1.8 to +8.2, two padded seeds). On the Sawyer the padded model has a single seed so far and the seed-to-seed gap is about 5 points, so the Sawyer result is suggestive, not settled.
+
+### The world model's loss inside the policy (H7)
+
+A second world model reads the mean of the backbone's context tokens and predicts the future latent; its loss, times 10, is added to the flow loss, so its gradient reaches the LoRA layers. On the Franka this changes nothing measurable: +2.3 points over the three joint seeds (interval −4.2 to +8.8, one seed). The Sawyer result is pending.
 
 ### World model and surprise (H5)
 
@@ -73,7 +80,7 @@ The world model passes gate G6 at every horizon, for both seeds, and its lead ov
 
 ![Surprise as a failure predictor](docs/figures/surprise.svg)
 
-As a failure detector it is weak. Early surprise (the mean over the first 4 control cycles) ranks eventual failures above successes with AUROC 0.55–0.70 in ten evaluations and below chance for the joint model on the Sawyer. The alarm threshold, the 95th percentile of per-step surprise on held-out demonstrations, fires in 77–95% of successful episodes: checked at every cycle of a long episode, a per-step threshold is crossed by chance. Per-episode calibration is the next thing to try; it was not tuned here after seeing these numbers, because that would tune the method on its own test set. The padded model has no Meta-World surprise row: the world model refuses a schema it was not trained on.
+As a failure detector it is weak. Early surprise (the mean over the first 4 control cycles) ranks eventual failures above successes with AUROC 0.55–0.70 in ten of fourteen evaluations, 0.505 and 0.545 in two more, and below chance for the joint model on the Sawyer. The alarm threshold, the 95th percentile of per-step surprise on held-out demonstrations, fires in 77–95% of successful episodes: checked at every cycle of a long episode, a per-step threshold is crossed by chance. Per-episode calibration is the next thing to try; it was not tuned here after seeing these numbers, because that would tune the method on its own test set. The padded model has no Meta-World surprise row: the world model refuses a schema it was not trained on.
 
 ### Against released SmolVLA checkpoints
 
@@ -91,27 +98,34 @@ LeRobot's own evaluator ran `lerobot/smolvla_metaworld` on the same ten Meta-Wor
 | joint_padded | 0 | franka_libero | 46.0% | 39.2–52.9 | 200 | 152 / 168 | `joint_padded_s0_20261213-103518` |
 | joint_padded | 0 | sawyer_metaworld_padded | 5.5% | 3.1–9.6 | 200 | 132 / 141 | `joint_padded_s0_20261213-103518` |
 | joint_padded | 1 | franka_libero | 42.0% | 35.4–48.9 | 200 | 145 / 161 | `joint_padded_s1_20261215-190144` |
+| joint_semantic_40k | 0 | franka_libero | 57.0% | 50.1–63.7 | 200 | 172 / 217 | `joint_semantic_40k_s0_20261216-091524` |
 | joint_semantic | 0 | franka_libero | 51.5% | 44.6–58.3 | 200 | 153 / 169 | `joint_semantic_s0_20261213-103518` |
 | joint_semantic | 0 | sawyer_metaworld | 15.5% | 11.1–21.2 | 200 | 130 / 140 | `joint_semantic_s0_20261213-103518` |
 | joint_semantic | 1 | franka_libero | 46.0% | 39.2–52.9 | 200 | 160 / 181 | `joint_semantic_s1_20261213-141243` |
 | joint_semantic | 1 | sawyer_metaworld | 10.5% | 7.0–15.5 | 200 | 134 / 143 | `joint_semantic_s1_20261213-141243` |
 | joint_semantic | 2 | franka_libero | 44.0% | 37.3–50.9 | 200 | 153 / 170 | `joint_semantic_s2_20261215-161318` |
 | joint_token | 0 | franka_libero | 49.5% | 42.6–56.4 | 200 | 147 / 162 | `joint_token_s0_20261215-185813` |
+| joint_wm_aux | 0 | franka_libero | 49.5% | 42.6–56.4 | 200 | 171 / 215 | `joint_wm_aux_s0_20261216-091524` |
 | spec_libero | 0 | franka_libero | 30.5% | 24.5–37.2 | 200 | 149 / 168 | `spec_libero_s0_20261212-143726` |
+| spec_libero | 1 | franka_libero | 15.0% | 10.7–20.6 | 200 | 161 / 198 | `spec_libero_s1_20261216-131426` |
 | spec_metaworld | 0 | sawyer_metaworld | 60.0% | 53.1–66.5 | 200 | 128 / 139 | `spec_metaworld_s0_20261212-143726` |
 
 #### Paired differences
 
 | Comparison | Robot | Difference (points) | 95% CI (paired bootstrap) | Paired episodes | Runs |
 |---|---|---|---|---|---|
-| joint_semantic − spec_libero | franka_libero | +16.7 | +10.3 to +23.2 | 200 | `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_semantic_s2_20261215-161318`, `spec_libero_s0_20261212-143726` |
+| joint_semantic − spec_libero | franka_libero | +24.4 | +19.2 to +29.7 | 200 | `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_semantic_s2_20261215-161318`, `spec_libero_s0_20261212-143726`, `spec_libero_s1_20261216-131426` |
 | joint_semantic − spec_metaworld | sawyer_metaworld | -47.0 | -54.0 to -39.8 | 200 | `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `spec_metaworld_s0_20261212-143726` |
 | joint_semantic − joint_padded | franka_libero | +3.2 | -1.8 to +8.2 | 200 | `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_semantic_s2_20261215-161318`, `joint_padded_s0_20261213-103518`, `joint_padded_s1_20261215-190144` |
 | joint_semantic − joint_padded | sawyer_metaworld | +7.5 | +2.8 to +12.2 | 200 | `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_padded_s0_20261213-103518` |
 | joint_semantic − joint_none | franka_libero | +1.7 | -4.8 to +8.2 | 200 | `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_semantic_s2_20261215-161318`, `joint_none_s0_20261215-161318` |
 | joint_semantic − joint_token | franka_libero | -2.3 | -9.2 to +4.3 | 200 | `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_semantic_s2_20261215-161318`, `joint_token_s0_20261215-185813` |
+| joint_wm_aux − joint_semantic | franka_libero | +2.3 | -4.2 to +8.8 | 200 | `joint_wm_aux_s0_20261216-091524`, `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_semantic_s2_20261215-161318` |
+| joint_semantic_40k − joint_semantic | franka_libero | +9.8 | +3.3 to +16.3 | 200 | `joint_semantic_40k_s0_20261216-091524`, `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_semantic_s2_20261215-161318` |
+| joint_padded seed 1 − seed 0 (noise floor) | franka_libero | -4.0 | -11.0 to +3.0 | 200 | `joint_padded_s1_20261215-190144`, `joint_padded_s0_20261213-103518` |
 | joint_semantic seed 1 − seed 0 (noise floor) | franka_libero | -5.5 | -13.0 to +2.5 | 200 | `joint_semantic_s1_20261213-141243`, `joint_semantic_s0_20261213-103518` |
 | joint_semantic seed 1 − seed 0 (noise floor) | sawyer_metaworld | -5.0 | -10.5 to +0.0 | 200 | `joint_semantic_s1_20261213-141243`, `joint_semantic_s0_20261213-103518` |
+| spec_libero seed 1 − seed 0 (noise floor) | franka_libero | -15.5 | -22.5 to -9.0 | 200 | `spec_libero_s1_20261216-131426`, `spec_libero_s0_20261212-143726` |
 
 #### Released SmolVLA checkpoints on the same tasks
 
@@ -121,11 +135,14 @@ LeRobot's own evaluator ran `lerobot/smolvla_metaworld` on the same ten Meta-Wor
 | joint_none s0 | franka_libero | 0 | 75.0% | 53.1–88.8 | 20 | +25.0 (+10.0 to +45.0) |
 | joint_padded s0 | franka_libero | 0 | 70.0% | 48.1–85.5 | 20 | +20.0 (-5.0 to +45.0) |
 | joint_padded s1 | franka_libero | 0 | 75.0% | 53.1–88.8 | 20 | +25.0 (+0.0 to +50.0) |
+| joint_semantic_40k s0 | franka_libero | 0 | 75.0% | 53.1–88.8 | 20 | +25.0 (-5.0 to +50.0) |
 | joint_semantic s0 | franka_libero | 0 | 85.0% | 64.0–94.8 | 20 | +35.0 (+15.0 to +55.0) |
 | joint_semantic s1 | franka_libero | 0 | 80.0% | 58.4–91.9 | 20 | +30.0 (+5.0 to +55.0) |
 | joint_semantic s2 | franka_libero | 0 | 80.0% | 58.4–91.9 | 20 | +30.0 (+5.0 to +55.0) |
 | joint_token s0 | franka_libero | 0 | 85.0% | 64.0–94.8 | 20 | +35.0 (+15.0 to +55.0) |
+| joint_wm_aux s0 | franka_libero | 0 | 90.0% | 69.9–97.2 | 20 | +40.0 (+15.0 to +65.0) |
 | spec_libero s0 | franka_libero | 0 | 90.0% | 69.9–97.2 | 20 | +40.0 (+15.0 to +65.0) |
+| spec_libero s1 | franka_libero | 0 | 60.0% | 38.7–78.1 | 20 | +10.0 (-15.0 to +35.0) |
 | released SmolVLA `lerobot/smolvla_metaworld` | sawyer_metaworld | 0–9 | 58.0% | 48.2–67.2 | 100 | — |
 | joint_padded s0 | sawyer_metaworld | 0–9 | 5.5% | 3.1–9.6 | 200 | not paired: different initial states |
 | joint_semantic s0 | sawyer_metaworld | 0–9 | 15.5% | 11.1–21.2 | 200 | not paired: different initial states |
@@ -142,6 +159,8 @@ LeRobot's own evaluator ran `lerobot/smolvla_metaworld` on the same ten Meta-Wor
 | joint_padded | 0 | sawyer_metaworld_padded | 0.4210 | 0.1693 | `joint_padded_s0_20261213-103518` |
 | joint_padded | 1 | franka_libero | 0.1616 | 0.1196 | `joint_padded_s1_20261215-190144` |
 | joint_padded | 1 | sawyer_metaworld_padded | 0.3946 | 0.1586 | `joint_padded_s1_20261215-190144` |
+| joint_semantic_40k | 0 | franka_libero | 0.2510 | 0.1029 | `joint_semantic_40k_s0_20261216-091524` |
+| joint_semantic_40k | 0 | sawyer_metaworld | 0.4258 | 0.1559 | `joint_semantic_40k_s0_20261216-091524` |
 | joint_semantic | 0 | franka_libero | 0.1716 | 0.1148 | `joint_semantic_s0_20261213-103518` |
 | joint_semantic | 0 | sawyer_metaworld | 0.3524 | 0.1648 | `joint_semantic_s0_20261213-103518` |
 | joint_semantic | 1 | franka_libero | 0.1628 | 0.1172 | `joint_semantic_s1_20261213-141243` |
@@ -150,8 +169,12 @@ LeRobot's own evaluator ran `lerobot/smolvla_metaworld` on the same ten Meta-Wor
 | joint_semantic | 2 | sawyer_metaworld | 0.2552 | 0.1444 | `joint_semantic_s2_20261215-161318` |
 | joint_token | 0 | franka_libero | 0.1650 | 0.1165 | `joint_token_s0_20261215-185813` |
 | joint_token | 0 | sawyer_metaworld | 0.3551 | 0.1761 | `joint_token_s0_20261215-185813` |
+| joint_wm_aux | 0 | franka_libero | 0.1685 | 0.1149 | `joint_wm_aux_s0_20261216-091524` |
+| joint_wm_aux | 0 | sawyer_metaworld | 0.3819 | 0.1529 | `joint_wm_aux_s0_20261216-091524` |
 | spec_libero | 0 | franka_libero | 0.2474 | 0.1176 | `spec_libero_s0_20261212-143726` |
+| spec_libero | 1 | franka_libero | 0.2521 | 0.1203 | `spec_libero_s1_20261216-131426` |
 | spec_metaworld | 0 | sawyer_metaworld | 0.1743 | 0.0745 | `spec_metaworld_s0_20261212-143726` |
+| spec_metaworld | 1 | sawyer_metaworld | 0.1730 | 0.0783 | `spec_metaworld_s1_20261216-154008` |
 
 #### World model against its baselines (cosine error, lower is better)
 
@@ -171,13 +194,16 @@ LeRobot's own evaluator ran `lerobot/smolvla_metaworld` on the same ten Meta-Wor
 | `joint_none_s0_20261215-161318` | franka_libero | 0.545 | 240 | 0.86 | 0.0023 | 109/200 |
 | `joint_padded_s0_20261213-103518` | franka_libero | 0.591 | 248 | 0.80 | 0.0023 | 108/200 |
 | `joint_padded_s1_20261215-190144` | franka_libero | 0.607 | 248 | 0.85 | 0.0023 | 116/200 |
+| `joint_semantic_40k_s0_20261216-091524` | franka_libero | 0.579 | 240 | 0.81 | 0.0023 | 86/200 |
 | `joint_semantic_s0_20261213-103518` | franka_libero | 0.601 | 240 | 0.81 | 0.0023 | 97/200 |
 | `joint_semantic_s0_20261213-103518` | sawyer_metaworld | 0.426 | 476 | 0.87 | 0.0018 | 169/200 |
 | `joint_semantic_s1_20261213-141243` | franka_libero | 0.582 | 240 | 0.84 | 0.0023 | 108/200 |
 | `joint_semantic_s1_20261213-141243` | sawyer_metaworld | 0.405 | 476 | 0.95 | 0.0018 | 179/200 |
 | `joint_semantic_s2_20261215-161318` | franka_libero | 0.599 | 240 | 0.90 | 0.0023 | 112/200 |
 | `joint_token_s0_20261215-185813` | franka_libero | 0.695 | 248 | 0.85 | 0.0023 | 101/200 |
+| `joint_wm_aux_s0_20261216-091524` | franka_libero | 0.563 | 248 | 0.83 | 0.0023 | 101/200 |
 | `spec_libero_s0_20261212-143726` | franka_libero | 0.591 | 240 | 0.82 | 0.0023 | 139/200 |
+| `spec_libero_s1_20261216-131426` | franka_libero | 0.505 | 240 | 0.83 | 0.0023 | 170/200 |
 | `spec_metaworld_s0_20261212-143726` | sawyer_metaworld | 0.622 | 468 | 0.77 | 0.0018 | 80/200 |
 <!-- results:end -->
 
@@ -190,13 +216,14 @@ The [specification](docs/report.md#the-plan) set seven hypotheses and nine exper
 | Part | Status |
 |---|---|
 | Schema, mapper, normalizer, masked loss | Built and unit-tested (gate G1) |
-| Specialist vs joint (H1), aligned vs padded (H2) | Run: 9 policies, 2,400 rollouts; round-2 Meta-World evaluation pending |
+| Specialist vs joint (H1), aligned vs padded (H2) | Run: 13 policies (one at 40,000 steps), 3,000 rollouts; round-2 Meta-World evaluation pending |
 | Latent world model, detached (G6) and surprise (H5) | Built; passes G6; surprise is weak |
 | SmolVLA baseline (RQ1) | Released checkpoints evaluated, not fine-tuned |
 | Conditioning study none / token / FiLM (H4) | Run on LIBERO, one seed each; Meta-World evaluation pending |
 | Mixing (RQ5), low-data transfer (H3) | Code for mixing exists; not run |
-| Candidate selection with a scorer and an oracle (H6), world-model loss (H7) | Not built |
-| Three seeds per headline variant | One per specialist, three for the joint model, two padded |
+| World-model auxiliary loss (H7) | Run on LIBERO, one seed; Meta-World evaluation pending |
+| Candidate selection with a scorer and an oracle (H6) | Not built |
+| Three seeds per headline variant | Two per specialist, three for the joint model, two padded |
 
 ## Repository
 
@@ -237,8 +264,8 @@ The model gets one new embedding row; nothing else changes.
 
 ## Next steps, in order of what they would settle
 
-1. Joint model at 40,000 steps, so each robot gets as many updates as its specialist: separates interference from under-training (H1).
-2. Meta-World evaluation of the second padded seed: settles H2.
+1. Meta-World evaluation of the seven round-2 runs: the Sawyer half of the 40,000-step test (H1), the second padded seed (H2), conditioning (H4) and the world-model loss (H7).
+2. A third seed for each specialist: the two LIBERO specialist seeds are 15.5 points apart, more than any joint pair.
 3. Per-episode surprise calibration, fixed before looking at rollouts (H5).
-4. Conditioning on the Sawyer (H4), then Sawyer-weighted mixing (RQ5): the code exists, each is one config.
-5. Candidate selection against an oracle (H6), then the world-model auxiliary loss (H7).
+4. Sawyer-weighted mixing (RQ5): the code exists, it is one config.
+5. Candidate selection against an oracle (H6).

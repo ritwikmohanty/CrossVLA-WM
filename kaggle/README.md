@@ -226,7 +226,7 @@ GPU 0 trains `joint_semantic_40k` (5.4 h), evaluates it on LIBERO, then trains `
 
 ### GPU session 3: Meta-World evaluation of the new runs
 
-Settings: **GPU T4 x2**, Internet on, `GITHUB_TOKEN` ticked. Inputs: `crossvla-runs` (for the world model) and the outputs of GPU sessions 1 and 2 (**Add Input → Your Work → Notebooks**). Cell 1 is the setup cell with the rendering lines. `kaggle/evaluate_metaworld.sh` finds every attached run with a Meta-World robot and no Meta-World results yet, and splits them over the two GPUs; round-1 runs and `spec_libero` runs are skipped.
+Settings: **GPU T4 x2**, Internet on, `GITHUB_TOKEN` ticked. Inputs: `crossvla-runs1` (for the world model) and the outputs of GPU sessions 1 and 2 (**Add Input → Your Work → Notebooks**). Cell 1 is the setup cell with the rendering lines. `kaggle/evaluate_metaworld.sh` finds every attached run with a Meta-World robot and no Meta-World results yet, and splits them over the two GPUs; round-1 runs and `spec_libero` runs are skipped.
 
 ```bash
 %%bash

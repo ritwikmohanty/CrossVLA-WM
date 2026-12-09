@@ -1,0 +1,10 @@
+{
+  "franka_libero": {
+    "flow_loss": 0.16854832943692166,
+    "action_mse": 0.1149444033159579
+  },
+  "sawyer_metaworld": {
+    "flow_loss": 0.3818771996499044,
+    "action_mse": 0.1528512431670334
+  }
+}

@@ -61,3 +61,11 @@ def test_reference_not_paired_when_initial_states_differ(tmp_path):
     fake_reference(tmp_path / "ref", "sawyer_metaworld", [0], [[True, True, True]], paired=False)
     text = render(load_runs(tmp_path / "runs"), load_references(tmp_path / "ref"))
     assert "not paired" in next(line for line in text.splitlines() if "spec_metaworld s0" in line)
+
+
+def test_noise_floor_for_every_experiment_with_two_seeds(tmp_path):
+    fake_run(tmp_path, "spec_libero_s0_a", "spec_libero", 0, "franka_libero", [[True, True]])
+    fake_run(tmp_path, "spec_libero_s1_b", "spec_libero", 1, "franka_libero", [[True, False]])
+    text = render(load_runs(tmp_path))
+    row = next(line for line in text.splitlines() if "spec_libero seed 1 − seed 0 (noise floor)" in line)
+    assert "-50.0" in row and "franka_libero" in row

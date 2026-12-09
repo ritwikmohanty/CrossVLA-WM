@@ -1,0 +1,16 @@
+{
+  "git_commit": "5175eff78c3ef09df77cf571d58cd1a1158af681",
+  "seed": 1,
+  "torch_version": "2.10.0+cu128",
+  "dataset_revisions": {
+    "sawyer_metaworld": {
+      "repo_id": "lerobot/metaworld_mt50",
+      "revision": "b46a1c185a2368660650a82ac5a5083a56722f48"
+    }
+  },
+  "schema_hashes": {
+    "sawyer_metaworld": "ea37a6077a04"
+  },
+  "device": "cuda",
+  "trainable_params": 28836679
+}

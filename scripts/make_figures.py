@@ -32,14 +32,14 @@ plt.rcParams.update({
 })
 
 
+NAMES = {"spec_libero": "LIBERO specialist", "spec_metaworld": "Meta-World specialist",
+         "joint_semantic": "Joint, aligned by meaning", "joint_padded": "Joint, padded by index",
+         "joint_none": "Joint, no robot conditioning", "joint_token": "Joint, robot as one token",
+         "joint_wm_aux": "Joint, world-model loss", "joint_semantic_40k": "Joint, 40,000 steps"}
+
+
 def label(run) -> str:
-    names = {"spec_libero": "LIBERO specialist", "spec_metaworld": "Meta-World specialist",
-             "joint_semantic": "Joint, aligned by meaning", "joint_padded": "Joint, padded by index",
-             "joint_none": "Joint, no robot conditioning", "joint_token": "Joint, robot as one token",
-             "joint_wm_aux": "Joint, world-model loss", "joint_semantic_40k": "Joint, 40,000 steps"}
-    if run.experiment.startswith("spec"):
-        return names[run.experiment]
-    return f"{names[run.experiment]} (seed {run.seed})"
+    return f"{NAMES[run.experiment]} (seed {run.seed})"
 
 
 def color(run) -> str:
@@ -92,6 +92,12 @@ def success_figure(runs, refs, out: Path) -> None:
     save(fig, out, "success")
 
 
+def noise_floor_name(row_label: str) -> str:
+    """'spec_libero seed 1 − seed 0 (noise floor)' -> 'LIBERO specialist: seed 1 − seed 0 (noise floor)'."""
+    experiment, seeds = row_label.removesuffix(" (noise floor)").split(" seed ", 1)
+    return f"{NAMES[experiment]}: seed {seeds} (noise floor)"
+
+
 def differences_figure(runs, out: Path) -> None:
     names = {"joint_semantic − spec_libero": "Joint − LIBERO specialist",
              "joint_semantic − spec_metaworld": "Joint − Meta-World specialist",
@@ -103,11 +109,11 @@ def differences_figure(runs, out: Path) -> None:
              "joint_semantic_40k − spec_metaworld": "Joint at 40,000 steps − Meta-World specialist"}
     rows = []
     for label_, robot, diff, ci, *_ in comparison_rows(runs):
-        noise = "noise floor" in label_
-        name = "Seed 1 − seed 0 (noise floor)" if noise else names[label_]
+        noise = label_.endswith("(noise floor)")
+        name = noise_floor_name(label_) if noise else names[label_]
         lo, hi = (float(x) for x in ci.split(" to "))
         rows.append((f"{name}\n{ROBOTS[robot]}", float(diff), lo, hi, noise))
-    fig, ax = plt.subplots(figsize=(8, 4.2))
+    fig, ax = plt.subplots(figsize=(8, 0.45 * len(rows) + 0.6))
     for y, (name, d, lo, hi, noise) in enumerate(reversed(rows)):
         c = COLORS["released"] if noise else (COLORS["spec"] if d > 0 else "#ec4647")
         ax.plot([lo, hi], [y, y], color=c, lw=2, solid_capstyle="round")
@@ -133,17 +139,17 @@ def task_names(robot: str) -> list[str]:
 
 def per_task_figure(runs, refs, out: Path) -> None:
     columns_max = max(sum(1 for run in runs if episodes_by_family(run, robot)) + 1 for robot in ROBOTS)
-    width = max(12, 2 * (0.65 * columns_max + 3.4))  # every column header gets room for "Aligned"
+    width = max(12, 2 * (0.8 * columns_max + 3.4))  # every column header gets room for "Specialist"
     fig, axes = plt.subplots(1, 2, figsize=(width, 5.2), gridspec_kw={"wspace": 0.9})
     for ax, (robot, title) in zip(axes, ROBOTS.items()):
         columns, grid = [], []
         for run in order(runs):
             eps = episodes_by_family(run, robot)
             if eps:
-                short = {"joint_semantic": "Aligned", "joint_padded": "Padded", "joint_none": "No cond.", "joint_token": "Token",
+                short = {"spec_libero": "Specialist", "spec_metaworld": "Specialist", "joint_semantic": "Aligned",
+                         "joint_padded": "Padded", "joint_none": "No cond.", "joint_token": "Token",
                          "joint_wm_aux": "WM loss", "joint_semantic_40k": "40k steps"}
-                columns.append(f"{short[run.experiment]}\nseed {run.seed}" if run.experiment in short
-                               else label(run).replace(" specialist", "\nspecialist"))
+                columns.append(f"{short[run.experiment]}\nseed {run.seed}")
                 grid.append([np.mean([e["success"] for e in eps if e["task_index"] == t]) for t in range(10)])
         for ref in (r for r in refs if r.robot == robot):
             columns.append("Released\nSmolVLA")

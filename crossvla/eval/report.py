@@ -121,10 +121,11 @@ def comparison_rows(runs: list[Run]) -> list[list]:
     for run in runs:
         by_exp.setdefault(run.experiment, []).append(run)
     pairs = [(f"{a} − {b}", by_exp.get(a, []), by_exp.get(b, []), fam) for a, b, fam in COMPARISONS]
-    seeds = sorted(by_exp.get("joint_semantic", []), key=lambda r: r.seed)
-    if len(seeds) >= 2:  # the noise floor: same config, different training seed
-        for fam in ("franka_libero", "sawyer_metaworld"):
-            pairs.append((f"joint_semantic seed {seeds[1].seed} − seed {seeds[0].seed} (noise floor)", [seeds[1]], [seeds[0]], fam))
+    for exp, exp_runs in sorted(by_exp.items()):  # the noise floor: same config, different training seed
+        seeds = sorted(exp_runs, key=lambda r: r.seed)
+        if len(seeds) >= 2:
+            for fam in ("franka_libero", "sawyer_metaworld"):
+                pairs.append((f"{exp} seed {seeds[1].seed} − seed {seeds[0].seed} (noise floor)", [seeds[1]], [seeds[0]], fam))
     rows = []
     for label, runs_a, runs_b, fam in pairs:
         a, names_a = _paired_vector(runs_a, fam)
