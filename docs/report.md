@@ -5,10 +5,10 @@ This report sets the written plan against what the two-day build delivered. Ever
 ## Summary
 
 - **Built and tested:** the schema-driven action interface, a shared SmolVLM2 policy with a from-scratch flow-matching head and FiLM conditioning, a detached latent world model, a rollout harness for both simulators, and statistics that pair every comparison by initial state.
-- **Run:** two specialists, two seeds of the joint model aligned by meaning, one padded joint model, two world-model seeds: 1,600 rollouts in total, plus the released SmolVLA checkpoints as a reference.
-- **Worked:** sharing helped the Franka (+18.2 points); aligning by meaning beat padding on the Sawyer (+7.5); the world model uses the actions (gate G6); the Meta-World specialist is level with the released SmolVLA Meta-World checkpoint.
+- **Run:** two specialists, three seeds of the joint model aligned by meaning, two padded joint models, one joint model each without robot conditioning and with the robot as a token, two world-model seeds: 2,400 rollouts in total (the four round-2 models on LIBERO only so far), plus the released SmolVLA checkpoints as a reference.
+- **Worked:** sharing helped the Franka (+16.7 points); aligning by meaning beat padding on the Sawyer (+7.5); the world model uses the actions (gate G6); the Meta-World specialist is level with the released SmolVLA Meta-World checkpoint.
 - **Did not work:** sharing cost the Sawyer 47.0 points; surprise is a weak failure signal (AUROC about 0.6, false alarms 77–95%).
-- **Not done:** the conditioning, mixing and low-data studies; candidate selection and its oracle; the world-model auxiliary loss; three seeds; a fine-tuned SmolVLA baseline; rollout videos and failure labels.
+- **Not done:** the conditioning study on the Sawyer; the mixing and low-data studies; candidate selection and its oracle; the world-model auxiliary loss; three seeds for every variant; a fine-tuned SmolVLA baseline; rollout videos and failure labels.
 
 ## The plan
 
@@ -18,11 +18,11 @@ The written specification asked whether a 0.5B-parameter model on free GPUs can 
 
 | | Hypothesis | Status | Evidence |
 |---|---|---|---|
-| H1 | One joint checkpoint is not worse than two specialists | **Mixed: rejected for the Sawyer** | Franka +18.2 (CI +11.5 to +25.2); Sawyer −47.0 (CI −54.0 to −39.8). Confounded with half the updates per robot (below) |
-| H2 | Aligning slots by meaning beats padding by index | **Supported on the Sawyer, one padded seed** | Sawyer +7.5 (CI +2.8 to +12.2); Franka +2.8 (CI −4.5 to +10.0) |
+| H1 | One joint checkpoint is not worse than two specialists | **Mixed: rejected for the Sawyer** | Franka +16.7 (CI +10.3 to +23.2); Sawyer −47.0 (CI −54.0 to −39.8). Confounded with half the updates per robot (below) |
+| H2 | Aligning slots by meaning beats padding by index | **Supported on the Sawyer, one padded seed** | Sawyer +7.5 (CI +2.8 to +12.2); Franka +3.2 (CI −1.8 to +8.2, two padded seeds) |
 | H3 | Joint training helps the robot with little data | Not run | Low-data subsampling was not built |
-| H4 | Conditioning matters only when the robot is ambiguous | Not run | none / token / FiLM are implemented and tested; every joint run used FiLM |
-| H5 | Surprise predicts failure before it happens | **Weak** | AUROC 0.58–0.62 in five runs, 0.41–0.43 for the joint model on the Sawyer; false alarms 77–95% |
+| H4 | Conditioning matters only when the robot is ambiguous | **No measurable effect on the Franka; Sawyer pending** | FiLM − none +1.7 (CI −4.8 to +8.2); FiLM − token −2.3 (CI −9.2 to +4.3); one seed of each variant |
+| H5 | Surprise predicts failure before it happens | **Weak** | AUROC 0.55–0.70 in ten evaluations, 0.41–0.43 for the joint model on the Sawyer; false alarms 77–95% |
 | H6 | Selection helps, up to an oracle ceiling | Not built | No progress scorer, no oracle |
 | H7 | The world-model loss improves the policy | Not run | World model is detached only |
 
@@ -32,8 +32,8 @@ The written specification asked whether a 0.5B-parameter model on free GPUs can 
 |---|---|---|
 | E0 | SmolVLA fine-tuned per robot through LeRobot, 3 seeds | Replaced by the released checkpoints, evaluated with LeRobot's own evaluator. Meta-World: 58.0% over 100 episodes (unpaired). LIBERO: task 0 only, 50.0% over our 20 initial states |
 | E1 | Own head, one specialist per robot, 3 seeds | Done, 1 seed each: LIBERO 30.5%, Meta-World 60.0% |
-| E2 | Joint, padded vs aligned, 3 seeds | Done: aligned 2 seeds (51.5% / 46.0% Franka, 15.5% / 10.5% Sawyer), padded 1 seed (46.0% / 5.5%) |
-| E3 | Conditioning none / token / FiLM | Not run |
+| E2 | Joint, padded vs aligned, 3 seeds | Done: aligned 3 seeds (51.5% / 46.0% / 44.0% Franka, 15.5% / 10.5% Sawyer), padded 2 seeds (46.0% / 42.0% Franka, 5.5% Sawyer); round-2 seeds await Meta-World |
+| E3 | Conditioning none / token / FiLM | LIBERO done, one seed each: none 45.5%, token 49.5%; Meta-World pending |
 | E4 | Meta-World at 10 demos per task, alone vs with LIBERO | Not run |
 | E5 | Mixtures: proportional, uniform, temperature, 80/20 | Not run; the temperature sampler exists and logs its delivered mix (proportional was used) |
 | E6 | World model: none / auxiliary / detached + baselines | Detached only, 2 seeds; passes G6 |
@@ -72,7 +72,7 @@ The written specification asked whether a 0.5B-parameter model on free GPUs can 
 
 **Sharing helped the Franka.** The joint models fit held-out LIBERO actions better than the LIBERO specialist (flow loss 0.163–0.172 vs 0.247) and succeed more often in simulation, with fewer LIBERO updates. Meta-World data seems to help, but the mechanism was not tested.
 
-**Sharing hurt the Sawyer, and the cause is not separated.** The joint models fit held-out Meta-World actions about twice as badly as the specialist (0.352–0.438 vs 0.174) and lose almost all door and window tasks. Each joint run sampled 53% LIBERO and 47% Meta-World windows over the same 20,000 steps, so the Sawyer got about half the updates of its specialist. Interference and under-training predict the same result here; a joint run at 40,000 steps separates them.
+**Sharing hurt the Sawyer, and the cause is not separated.** The joint models fit held-out Meta-World actions 1.5 to 2.5 times as badly as the specialist (0.255–0.438 vs 0.174) and lose almost all door and window tasks. Each joint run sampled 53% LIBERO and 47% Meta-World windows over the same 20,000 steps, so the Sawyer got about half the updates of its specialist. Interference and under-training predict the same result here; a joint run at 40,000 steps separates them.
 
 **Single tasks are noisy.** The two joint seeds differ by up to 50 points on one LIBERO task, while their overall rates differ by 5.5. Only paired aggregates are claimed.
 
@@ -97,7 +97,7 @@ The written specification asked whether a 0.5B-parameter model on free GPUs can 
 
 ## Compute
 
-Five policy runs of 20,000 steps took 2.65–2.76 hours each on one T4 (0.40–0.50 s per step, measured; the plan's 200-step estimate was 0.39 s), about 13.6 T4-hours in total. Two world-model runs of 10,000 steps each, and 1,600 evaluation episodes on Kaggle T4s.
+Nine policy runs of 20,000 steps took 2.65–2.80 hours each on one T4 (0.48–0.50 s per step on average, measured; the plan's 200-step estimate was 0.39 s), about 24.6 T4-hours in total. Two world-model runs of 10,000 steps each, and 2,400 evaluation episodes on Kaggle T4s.
 
 ![Training loss](figures/training.svg)
 
@@ -106,8 +106,8 @@ The loss curves are not comparable across robots: a joint run's loss mixes both 
 ## What I would do next, in order
 
 1. **Joint model at 40,000 steps.** Separates interference from under-training, the main open question in H1.
-2. **More seeds:** a second padded seed settles H2; a third seed everywhere tightens every interval.
+2. **More seeds:** the second padded seed on Meta-World settles H2; a third seed everywhere tightens every interval.
 3. **Per-episode surprise calibration**, fixed before looking at rollouts (H5).
-4. **Conditioning and mixing:** none vs token vs FiLM, and Sawyer-weighted mixing. Each is a config change.
+4. **Conditioning on the Sawyer, then mixing:** none vs token vs FiLM on Meta-World, and Sawyer-weighted mixing. Each is a config change.
 5. **Selection against an oracle** (H6), then the world-model auxiliary loss (H7).
 6. **Rollout videos and failure labels** for our models, to explain why the Sawyer fails on doors and windows.

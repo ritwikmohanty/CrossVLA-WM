@@ -1,0 +1,40 @@
+name: joint_none
+seed: 0
+cache_dir: /tmp/cache
+runs_dir: /kaggle/working/runs
+robots:
+- configs/robots/franka_libero.yaml
+- configs/robots/sawyer_metaworld.yaml
+model:
+  backbone: smolvlm2
+  num_lm_layers: 16
+  tokens_per_image: 16
+  lora:
+    r: 16
+    alpha: 32
+    dropout: 0.05
+  head:
+    d: 512
+    layers: 6
+    heads: 8
+  conditioning: none
+  d_emb: 128
+data:
+  H: 16
+  stride: 1
+  mixture_alpha: 1.0
+train:
+  steps: 20000
+  batch_size: 32
+  grad_accum: 2
+  lr_head: 0.0001
+  lr_lora: 5.0e-05
+  weight_decay: 0.01
+  warmup: 1000
+  grad_clip: 1.0
+  log_every: 50
+  save_every: 2000
+  num_workers: 4
+  device: auto
+  overfit_one_batch: false
+  heldout_windows: 512

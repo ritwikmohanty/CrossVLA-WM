@@ -1,0 +1,21 @@
+{
+  "git_commit": "2436c213aca8f5cb0db3c1803713b419003e11e9",
+  "seed": 1,
+  "torch_version": "2.10.0+cu128",
+  "dataset_revisions": {
+    "franka_libero": {
+      "repo_id": "HuggingFaceVLA/libero",
+      "revision": "86958911c0f959db2bbbdb107eb3e17c5f9c798e"
+    },
+    "sawyer_metaworld_padded": {
+      "repo_id": "lerobot/metaworld_mt50",
+      "revision": "b46a1c185a2368660650a82ac5a5083a56722f48"
+    }
+  },
+  "schema_hashes": {
+    "franka_libero": "6f75c32e08e4",
+    "sawyer_metaworld_padded": "0868c81d71a3"
+  },
+  "device": "cuda",
+  "trainable_params": 29629511
+}

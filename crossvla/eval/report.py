@@ -16,6 +16,10 @@ COMPARISONS = [
     ("joint_semantic", "spec_metaworld", "sawyer_metaworld"),  # H1
     ("joint_semantic", "joint_padded", "franka_libero"),  # H2: aligned by meaning vs padded by index
     ("joint_semantic", "joint_padded", "sawyer_metaworld"),  # H2
+    ("joint_semantic", "joint_none", "franka_libero"),  # E3: FiLM conditioning vs none
+    ("joint_semantic", "joint_none", "sawyer_metaworld"),  # E3
+    ("joint_semantic", "joint_token", "franka_libero"),  # E3: FiLM vs one robot token
+    ("joint_semantic", "joint_token", "sawyer_metaworld"),  # E3
 ]
 BEGIN, END = "<!-- results:start -->", "<!-- results:end -->"
 
