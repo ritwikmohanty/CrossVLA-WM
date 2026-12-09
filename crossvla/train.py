@@ -20,6 +20,7 @@ from crossvla.model.backbone import Backbone, TinyBackbone
 from crossvla.model.conditioning import Conditioner
 from crossvla.model.flow_head import FlowHead
 from crossvla.model.policy import Policy, flow_loss
+from crossvla.model.world_model import WorldModel
 from crossvla.runlog import RunLog, load_checkpoint
 
 def seed_everything(seed: int) -> None:
@@ -45,7 +46,12 @@ def build_policy(cfg: DictConfig, d_img: int) -> Policy:
                             lora_dropout=m.lora.dropout)
     head = FlowHead(H=cfg.data.H, d=m.head.d, layers=m.head.layers, heads=m.head.heads, d_ctx=backbone.d_model)
     conditioner = Conditioner(m.conditioning, num_robots(cfg), m.d_emb, backbone.d_model, head.film_dims)
-    return Policy(backbone, head, conditioner)
+    aux = m.get("wm_aux")  # runs trained before the auxiliary mode existed have no such key
+    if not aux or not aux.weight:
+        return Policy(backbone, head, conditioner)
+    world_model = WorldModel(d_img, H=cfg.data.H, d=aux.d, layers=aux.layers, heads=aux.heads,
+                             num_robots=num_robots(cfg), d_emb=aux.d_emb, d_in=backbone.d_model)
+    return Policy(backbone, head, conditioner, world_model, aux.weight)
 
 
 def num_robots(cfg: DictConfig) -> int:
@@ -74,6 +80,16 @@ def optimizer(policy: Policy, cfg: DictConfig) -> torch.optim.Optimizer:
     if lora:
         groups.append({"params": lora, "lr": cfg.train.lr_lora})
     return torch.optim.AdamW(groups, weight_decay=cfg.train.weight_decay)
+
+
+def clip_gradients(policy: Policy, max_norm: float) -> float:
+    """Clips the policy's gradients and returns their norm. An auxiliary world model's own weights are clipped
+    on their own: they start random, and sharing one budget would shrink the policy's early steps."""
+    is_wm = lambda name: name.startswith("world_model.")  # noqa: E731
+    params = [p for n, p in policy.named_parameters() if not is_wm(n)]
+    if policy.world_model is not None:
+        torch.nn.utils.clip_grad_norm_(policy.world_model.parameters(), max_norm)
+    return torch.nn.utils.clip_grad_norm_(params, max_norm).item()
 
 
 def to_device(batch: dict, device: torch.device) -> dict:
@@ -145,17 +161,19 @@ def train(cfg: DictConfig) -> Path:
     clock = time.time()
     for step in range(1, t.steps + 1):
         opt.zero_grad(set_to_none=True)
-        loss_sum = 0.0
+        terms: dict[str, float] = {}
         for _ in range(t.grad_accum):
             batch = to_device(fixed if fixed is not None else next(batches), device)
             # Overfit mode (gate G3) also fixes noise and tau, so a working pipeline can drive the loss to ~0.
             gen = torch.Generator(device=device).manual_seed(0) if fixed is not None else None
             with torch.autocast(device.type, dtype=torch.float16, enabled=use_amp):
-                loss = policy.loss(batch, gen)["loss"] / t.grad_accum
-            scaler.scale(loss).backward()
-            loss_sum += loss.item()
+                out = policy.loss(batch, gen)
+            scaler.scale(out["loss"] / t.grad_accum).backward()
+            for name, value in out.items():
+                terms[name] = terms.get(name, 0.0) + value.item() / t.grad_accum
+        loss_sum = terms["loss"]
         scaler.unscale_(opt)
-        grad_norm = torch.nn.utils.clip_grad_norm_(policy.parameters(), t.grad_clip).item()
+        grad_norm = clip_gradients(policy, t.grad_clip)
         scaler.step(opt)
         scaler.update()
         sched.step()
@@ -163,6 +181,8 @@ def train(cfg: DictConfig) -> Path:
         if step % t.log_every == 0 or step == 1:
             sec = (time.time() - clock) / (t.log_every if step > 1 else 1)
             extra = {"mixture": sampler.delivered()} if step == 1 else {}
+            if "wm" in terms:  # auxiliary mode: log both parts of the loss
+                extra |= {"fm": terms["fm"], "wm": terms["wm"]}
             run.log(step, loss=loss_sum, grad_norm=grad_norm, lr=sched.get_last_lr()[0], sec_per_step=sec, **extra)
             print(f"step {step} loss {loss_sum:.4f} {sec:.3f}s/step", flush=True)
             clock = time.time()

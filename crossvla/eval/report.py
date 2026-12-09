@@ -20,6 +20,11 @@ COMPARISONS = [
     ("joint_semantic", "joint_none", "sawyer_metaworld"),  # E3
     ("joint_semantic", "joint_token", "franka_libero"),  # E3: FiLM vs one robot token
     ("joint_semantic", "joint_token", "sawyer_metaworld"),  # E3
+    ("joint_wm_aux", "joint_semantic", "franka_libero"),  # H7: auxiliary world-model loss vs none
+    ("joint_wm_aux", "joint_semantic", "sawyer_metaworld"),  # H7
+    ("joint_semantic_40k", "joint_semantic", "franka_libero"),  # H1 confound: twice the steps
+    ("joint_semantic_40k", "joint_semantic", "sawyer_metaworld"),
+    ("joint_semantic_40k", "spec_metaworld", "sawyer_metaworld"),  # does the Sawyer gap close with equal updates?
 ]
 BEGIN, END = "<!-- results:start -->", "<!-- results:end -->"
 

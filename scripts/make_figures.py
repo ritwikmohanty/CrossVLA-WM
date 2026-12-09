@@ -20,7 +20,7 @@ from crossvla.eval.stats import wilson_interval  # noqa: E402
 
 # One color per model family, in a fixed order (validated categorical palette); the released checkpoint is grey.
 COLORS = {"spec": "#257de0", "joint_semantic": "#f47230", "joint_padded": "#00b894", "joint_none": "#f2a600",
-          "joint_token": "#ee7fac", "released": "#8a8a8a"}
+          "joint_token": "#ee7fac", "joint_wm_aux": "#008a17", "joint_semantic_40k": "#6a4ce2", "released": "#8a8a8a"}
 TEXT, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 ROBOTS = {"franka_libero": "Franka · LIBERO-Spatial", "sawyer_metaworld": "Sawyer · Meta-World"}
 
@@ -35,7 +35,8 @@ plt.rcParams.update({
 def label(run) -> str:
     names = {"spec_libero": "LIBERO specialist", "spec_metaworld": "Meta-World specialist",
              "joint_semantic": "Joint, aligned by meaning", "joint_padded": "Joint, padded by index",
-             "joint_none": "Joint, no robot conditioning", "joint_token": "Joint, robot as one token"}
+             "joint_none": "Joint, no robot conditioning", "joint_token": "Joint, robot as one token",
+             "joint_wm_aux": "Joint, world-model loss", "joint_semantic_40k": "Joint, 40,000 steps"}
     if run.experiment.startswith("spec"):
         return names[run.experiment]
     return f"{names[run.experiment]} (seed {run.seed})"
@@ -46,7 +47,8 @@ def color(run) -> str:
 
 
 def order(runs):
-    rank = {"spec_libero": 0, "spec_metaworld": 0, "joint_semantic": 1, "joint_padded": 2, "joint_none": 3, "joint_token": 4}
+    rank = {"spec_libero": 0, "spec_metaworld": 0, "joint_semantic": 1, "joint_padded": 2, "joint_none": 3, "joint_token": 4,
+            "joint_wm_aux": 5, "joint_semantic_40k": 6}
     return sorted(runs, key=lambda r: (rank[r.experiment], r.seed))
 
 
@@ -95,7 +97,10 @@ def differences_figure(runs, out: Path) -> None:
              "joint_semantic − spec_metaworld": "Joint − Meta-World specialist",
              "joint_semantic − joint_padded": "Aligned − padded",
              "joint_semantic − joint_none": "FiLM − no conditioning",
-             "joint_semantic − joint_token": "FiLM − robot token"}
+             "joint_semantic − joint_token": "FiLM − robot token",
+             "joint_wm_aux − joint_semantic": "World-model loss − none",
+             "joint_semantic_40k − joint_semantic": "40,000 − 20,000 steps",
+             "joint_semantic_40k − spec_metaworld": "Joint at 40,000 steps − Meta-World specialist"}
     rows = []
     for label_, robot, diff, ci, *_ in comparison_rows(runs):
         noise = "noise floor" in label_
@@ -135,7 +140,8 @@ def per_task_figure(runs, refs, out: Path) -> None:
         for run in order(runs):
             eps = episodes_by_family(run, robot)
             if eps:
-                short = {"joint_semantic": "Aligned", "joint_padded": "Padded", "joint_none": "No cond.", "joint_token": "Token"}
+                short = {"joint_semantic": "Aligned", "joint_padded": "Padded", "joint_none": "No cond.", "joint_token": "Token",
+                         "joint_wm_aux": "WM loss", "joint_semantic_40k": "40k steps"}
                 columns.append(f"{short[run.experiment]}\nseed {run.seed}" if run.experiment in short
                                else label(run).replace(" specialist", "\nspecialist"))
                 grid.append([np.mean([e["success"] for e in eps if e["task_index"] == t]) for t in range(10)])

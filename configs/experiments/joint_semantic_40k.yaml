@@ -1,0 +1,8 @@
+# H1 confound: joint_semantic with twice the steps, so each robot gets about as many updates as its specialist.
+base: ../base.yaml
+name: joint_semantic_40k
+robots: [configs/robots/franka_libero.yaml, configs/robots/sawyer_metaworld.yaml]
+model:
+  conditioning: film
+train:
+  steps: 40000

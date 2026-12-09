@@ -49,6 +49,23 @@ def test_checkpoint_round_trip(store, tmp_path, conditioning):
     assert torch.equal(a, b) and set(robots) == {"franka_libero", "sawyer_metaworld"}
 
 
+def test_auxiliary_run_logs_both_losses_and_reloads(store, tmp_path):  # E6 auxiliary mode
+    cfg = tiny_cfg(store, tmp_path, steps=2)
+    cfg.model.wm_aux = {"weight": 10.0, "d": 32, "layers": 2, "heads": 4, "d_emb": 8}
+    run = train(cfg)
+    first = json.loads((run / "metrics.jsonl").read_text().splitlines()[0])
+    assert first["loss"] == pytest.approx(first["fm"] + 10.0 * first["wm"], rel=1e-4)
+    policy, _ = load_policy(run, "cpu")
+    assert policy.world_model is not None
+
+
+def test_config_from_before_the_auxiliary_mode_loads(store, tmp_path):  # round-2 runs predate model.wm_aux
+    cfg = tiny_cfg(store, tmp_path, steps=1)
+    del cfg.model.wm_aux
+    policy, _ = load_policy(train(cfg), "cpu")
+    assert policy.world_model is None
+
+
 def test_schema_hash_mismatch_raises(store, tmp_path):  # Review Focus 5
     edited = tmp_path / "sawyer_metaworld.yaml"
     shutil.copy(ROBOTS[1], edited)
@@ -100,3 +117,16 @@ def test_robot_table_sized_from_schemas(store, tmp_path):
     third.write_text(open(ROBOTS[1]).read().replace("robot_id: 1", "robot_id: 2").replace("name: sawyer_metaworld", "name: third"))
     cfg = tiny_cfg(store, tmp_path, robots=[*ROBOTS, str(third)])
     assert build_policy(cfg, 32).conditioner.table.num_embeddings == 3
+
+
+def test_world_model_gradients_clipped_apart_from_the_policy():  # its random start must not shrink the policy's step
+    from conftest import tiny_policy
+    from crossvla.train import clip_gradients
+
+    policy = tiny_policy(wm_weight=1.0)
+    for name, p in policy.named_parameters():
+        p.grad = torch.full_like(p, 100.0 if name.startswith("world_model.") else 1e-4)
+    norm = clip_gradients(policy, max_norm=1.0)
+    policy_grads = [p.grad for n, p in policy.named_parameters() if not n.startswith("world_model.")]
+    assert all(torch.all(g == 1e-4) for g in policy_grads) and norm < 1.0
+    assert torch.norm(torch.stack([p.grad.norm() for p in policy.world_model.parameters()])) == pytest.approx(1.0, rel=1e-3)

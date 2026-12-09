@@ -53,14 +53,16 @@ def make_batch(store: FeatureStore, robots: tuple[str, ...], size: int = 4, toke
     return collate([ds[i * step] for i in range(size)], tokenize or TinyBackbone().tokenize)
 
 
-def tiny_policy(conditioning: str = "film"):
+def tiny_policy(conditioning: str = "film", wm_weight: float = 0.0):
     from crossvla.model.backbone import TinyBackbone
     from crossvla.model.conditioning import Conditioner
     from crossvla.model.flow_head import FlowHead
     from crossvla.model.policy import Policy
+    from crossvla.model.world_model import WorldModel
 
     torch.manual_seed(0)
     backbone = TinyBackbone()
     head = FlowHead(d=32, layers=2, heads=4, d_ctx=backbone.d_model)
     cond = Conditioner(conditioning, 2, d_emb=8, d_lm=backbone.d_model, film_dims=head.film_dims)
-    return Policy(backbone, head, cond)
+    world_model = WorldModel(32, d_in=backbone.d_model, d=32, layers=2, heads=4, d_emb=8) if wm_weight else None  # 32: tiny feature width
+    return Policy(backbone, head, cond, world_model, wm_weight)

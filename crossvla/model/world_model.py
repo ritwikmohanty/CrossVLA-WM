@@ -9,14 +9,17 @@ class WorldModel(nn.Module):
     """Predicts where the scene's pooled frozen-encoder latent will be after an action chunk, at several offsets.
 
     Detached mode: inputs are the current frozen latent and canonical state, so it trains on the feature cache
-    alone and never touches the policy. The target encoder is frozen, so the latent space cannot collapse.
+    alone and never touches the policy. Auxiliary mode: the input is the policy's pooled backbone context
+    (width d_in), so the loss also trains the backbone. Either way the target encoder is frozen, so the latent
+    space cannot collapse.
     """
 
     def __init__(self, D: int, K: int = NUM_SLOTS, H: int = 16, d: int = 384, layers: int = 4, heads: int = 6,
-                 offsets: int = 3, num_robots: int = 2, d_emb: int = 64, schema_hashes: dict[str, str] | None = None):
+                 offsets: int = 3, num_robots: int = 2, d_emb: int = 64, schema_hashes: dict[str, str] | None = None,
+                 d_in: int | None = None):
         super().__init__()
         self.schema_hashes = schema_hashes  # schemas whose normalized canonical actions it was trained on
-        self.z_in = nn.Linear(D, d)
+        self.z_in = nn.Linear(d_in or D, d)
         self.state_in = nn.Linear(2 * K, d)
         self.action_in = nn.Linear(2 * K, d)
         self.robot = nn.Embedding(num_robots, d_emb)
@@ -33,7 +36,7 @@ class WorldModel(nn.Module):
             raise ValueError(f"world model was not trained on schema {schema.name} as it is now")
 
     def predict(self, z_now: Tensor, state: Tensor, chunk: Tensor, action_mask: Tensor, robot_id: Tensor) -> Tensor:
-        """z_now [B, D], state [B, K], chunk [B, n, H, K] (n candidates) -> unit-norm latents [B, n, offsets, D]."""
+        """z_now [B, d_in], state [B, K], chunk [B, n, H, K] (n candidates) -> unit-norm latents [B, n, offsets, D]."""
         B, n, H, K = chunk.shape
         rep = lambda x: x.repeat_interleave(n, 0)  # noqa: E731
         mask = rep(action_mask.float())

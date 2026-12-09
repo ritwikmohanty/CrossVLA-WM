@@ -4,6 +4,7 @@ from torch import Tensor, nn
 from crossvla.model.backbone import ContextEncoder
 from crossvla.model.conditioning import Conditioner
 from crossvla.model.flow_head import FlowHead
+from crossvla.model.world_model import WorldModel, wm_loss
 
 
 def sample_tau(n: int, generator: torch.Generator | None = None, device=None) -> Tensor:
@@ -20,12 +21,21 @@ def flow_loss(v: Tensor, target: Tensor, action_mask: Tensor, action_pad: Tensor
     return ((v - target) ** 2 * valid).sum() / valid.sum().clamp(min=1)
 
 
+def pooled_context(ctx: Tensor, ctx_mask: Tensor) -> Tensor:
+    """Mean of the valid context tokens: the auxiliary world model's summary of the current context."""
+    m = ctx_mask[..., None].to(ctx.dtype)
+    return (ctx * m).sum(1) / m.sum(1).clamp(min=1)
+
+
 class Policy(nn.Module):
-    def __init__(self, backbone: ContextEncoder, head: FlowHead, conditioner: Conditioner):
+    def __init__(self, backbone: ContextEncoder, head: FlowHead, conditioner: Conditioner,
+                 world_model: WorldModel | None = None, wm_weight: float = 0.0):
         super().__init__()
         self.backbone = backbone
         self.head = head
         self.conditioner = conditioner
+        self.world_model = world_model  # auxiliary mode (E6): its loss shapes the backbone; None when detached
+        self.wm_weight = wm_weight
 
     def encode(self, batch: dict) -> tuple[Tensor, Tensor, list | None]:
         robot = batch["robot_id"]
@@ -40,7 +50,19 @@ class Policy(nn.Module):
         x_t = (1 - tau[:, None, None]) * noise + tau[:, None, None] * action
         v = self.head(x_t, tau, ctx, ctx_mask, film)
         fm = flow_loss(v, action - noise, batch["action_mask"], batch["action_pad"])
-        return {"loss": fm, "fm": fm}
+        if self.world_model is None:
+            return {"loss": fm, "fm": fm}
+        wm = self.world_model_loss(ctx, ctx_mask, batch)
+        return {"loss": fm + self.wm_weight * wm, "fm": fm, "wm": wm}
+
+    def world_model_loss(self, ctx: Tensor, ctx_mask: Tensor, batch: dict) -> Tensor:
+        """Predicts the frozen future latents from the backbone's context and the demo chunk. In fp32: the
+        cosine errors are about 1e-3, below what fp16 resolves near cos = 1."""
+        with torch.autocast(ctx.device.type, enabled=False):
+            z = pooled_context(ctx.float(), ctx_mask)
+            pred = self.world_model.predict(z, batch["state"], batch["action"][:, None], batch["action_mask"],
+                                            batch["robot_id"])[:, 0]
+            return wm_loss(pred, batch["future_feats"], batch["future_valid"])
 
     @torch.no_grad()
     def sample(self, ctx: Tensor, ctx_mask: Tensor, film: list | None, action_mask: Tensor, n: int = 1,

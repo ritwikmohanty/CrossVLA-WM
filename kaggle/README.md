@@ -212,7 +212,17 @@ grep -c "success=" /kaggle/working/gpu*.log
 ls $O
 ```
 
-Expected: about 8 hours (two 2.7-hour trainings and two LIBERO evaluations per GPU), and `grep -c` prints 400 per log. The output keeps the checkpoints, which GPU session 3 attaches.
+Expected: about 8 hours (two 2.7-hour trainings and two LIBERO evaluations per GPU), and `grep -c` prints 400 per log. The output keeps the checkpoints, which GPU session 3 attaches. A `%%bash` cell prints nothing to the Kaggle log until it ends, so this one is silent for the whole 8 hours; session 2 streams instead.
+
+### GPU session 2: world-model auxiliary loss (H7), 40,000 steps (H1), second specialist seeds
+
+Settings and inputs as in session 1. Cell 1 is the setup cell with the rendering lines; cell 2 is one line:
+
+```python
+!bash kaggle/session2.sh
+```
+
+GPU 0 trains `joint_semantic_40k` (5.4 h), evaluates it on LIBERO, then trains `spec_metaworld` seed 1. GPU 1 trains `joint_wm_aux`, then `spec_libero` seed 1, and evaluates both on LIBERO. About 9.5 hours. Run with `!`, the log gets a line per GPU every 15 minutes (the latest training step or episode), so a stalled job shows within the quarter hour. At the end `grep -c` prints 200 for `gpu0.log` and 400 for `gpu1.log`.
 
 ### GPU session 3: Meta-World evaluation of the new runs
 
@@ -229,6 +239,6 @@ grep -c "success=" /kaggle/working/metaworld_gpu*.log
 cd /kaggle/working && tar -cf eval_metaworld_round2.tar runs/*/eval && rm -rf runs && ls -la
 ```
 
-The first lines of output list the evaluations it will run. Each takes about 40 minutes for a joint model and about 20 for the Meta-World specialist (round-1 result times), so seven runs take about 3 hours. `grep -c` prints 200 per run on that GPU.
+The first lines of output list the evaluations it will run. Each takes about 40 minutes for a joint model and about 20 for the Meta-World specialist (round-1 result times), so the seven runs (four from session 1, `joint_semantic_40k`, `joint_wm_aux` and `spec_metaworld` seed 1 from session 2) take about 2.5 hours. `grep -c` prints 200 per run on that GPU.
 
 Meta-World does not run on Kaggle CPU sessions in practice. Their software renderer crashed whenever TensorFlow, preinstalled on some images, was loaded in the same process; without TensorFlow it works, but two 500-step episodes took 8 min 44 s on 4 cores, so 200 episodes would not fit a 12-hour session.

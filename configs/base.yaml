@@ -13,6 +13,9 @@ model:
   head: {d: 512, layers: 6, heads: 8}
   conditioning: none  # none | token | film
   d_emb: 128
+  # E6 auxiliary mode: a world model reads the backbone's pooled context and its loss, times `weight`, trains
+  # the backbone. 0 = off (detached: the world model is trained separately, scripts/train_world_model.py).
+  wm_aux: {weight: 0.0, d: 384, layers: 4, heads: 6, d_emb: 64}
 
 data:
   H: 16

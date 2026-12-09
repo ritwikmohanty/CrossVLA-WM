@@ -1,0 +1,9 @@
+# E6 auxiliary (H7): joint_semantic plus a world model on the backbone's context whose loss also trains the backbone.
+# weight 10: the world model's cosine error settles near 0.002 and the flow loss near 0.1, so unweighted it would be
+# about 2% of the total; at 10 it is about a fifth. One value, not tuned.
+base: ../base.yaml
+name: joint_wm_aux
+robots: [configs/robots/franka_libero.yaml, configs/robots/sawyer_metaworld.yaml]
+model:
+  conditioning: film
+  wm_aux: {weight: 10.0}

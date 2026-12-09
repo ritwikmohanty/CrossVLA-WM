@@ -53,3 +53,15 @@ def test_tau_weighted_toward_noise():
 
     tau = sample_tau(100_000, torch.Generator().manual_seed(0))
     assert 0 < tau.min() and tau.max() <= 1 and tau.mean() < 0.5
+
+
+def test_detached_by_default(store):  # E6: without the auxiliary weight the policy trains on the flow loss alone
+    assert tiny_policy().loss(make_batch(store, ("sawyer_metaworld",))).keys() == {"loss", "fm"}
+
+
+def test_auxiliary_world_model_loss_trains_the_backbone(store):  # E6 auxiliary mode, H7
+    policy = tiny_policy(wm_weight=2.0)
+    out = policy.loss(make_batch(store, ("franka_libero", "sawyer_metaworld")), torch.Generator().manual_seed(0))
+    torch.testing.assert_close(out["loss"], out["fm"] + 2.0 * out["wm"])
+    out["wm"].backward()
+    assert any(p.grad is not None and p.grad.abs().sum() > 0 for p in policy.backbone.parameters())
