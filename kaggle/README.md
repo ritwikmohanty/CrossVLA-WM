@@ -239,6 +239,6 @@ grep -c "success=" /kaggle/working/metaworld_gpu*.log
 cd /kaggle/working && tar -cf eval_metaworld_round2.tar runs/*/eval && rm -rf runs && ls -la
 ```
 
-The first lines of output list the evaluations it will run. Each takes about 40 minutes for a joint model and about 20 for the Meta-World specialist (round-1 result times), so the seven runs (four from session 1, `joint_semantic_40k`, `joint_wm_aux` and `spec_metaworld` seed 1 from session 2) take about 2.5 hours. `grep -c` prints 200 per run on that GPU.
+The first lines of output list the evaluations it will run. Each takes about 40 minutes for a joint model and about 20 for the Meta-World specialist (round-1 result times), so the seven runs (four from session 1, `joint_semantic_40k`, `joint_wm_aux` and `spec_metaworld` seed 1 from session 2) take about 2.5 hours. `grep -c` prints 200 per run on that GPU. The run that produced the committed results also re-evaluated four round-1 runs (about 1.5 hours more), because the attached copies of those runs carried no Meta-World results; those repeats are kept in `results/repeats` as a measure of rerun noise.
 
 Meta-World does not run on Kaggle CPU sessions in practice. Their software renderer crashed whenever TensorFlow, preinstalled on some images, was loaded in the same process; without TensorFlow it works, but two 500-step episodes took 8 min 44 s on 4 cores, so 200 episodes would not fit a 12-hour session.

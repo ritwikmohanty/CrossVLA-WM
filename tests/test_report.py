@@ -2,7 +2,7 @@ import json
 
 import yaml
 
-from crossvla.eval.report import load_references, load_runs, render, replace_block
+from crossvla.eval.report import load_references, load_repeats, load_runs, render, replace_block
 
 
 def fake_run(root, name, experiment, seed, robot, successes):
@@ -69,3 +69,11 @@ def test_noise_floor_for_every_experiment_with_two_seeds(tmp_path):
     text = render(load_runs(tmp_path))
     row = next(line for line in text.splitlines() if "spec_libero seed 1 − seed 0 (noise floor)" in line)
     assert "-50.0" in row and "franka_libero" in row
+
+
+def test_repeat_evaluation_compares_episode_by_episode(tmp_path):
+    runs = [fake_run(tmp_path / "runs", "spec_metaworld_s0_a", "spec_metaworld", 0, "sawyer_metaworld", [[True, True, False, False]])]
+    fake_run(tmp_path / "repeats", "spec_metaworld_s0_a", "spec_metaworld", 0, "sawyer_metaworld", [[True, False, True, False]])
+    text = render(load_runs(tmp_path / "runs"), repeats=load_repeats(tmp_path / "repeats", load_runs(tmp_path / "runs")))
+    row = next(line for line in text.splitlines() if line.startswith("| `spec_metaworld_s0_a`"))
+    assert "50.0% | 50.0% | 2/4" in row  # first, second, episodes with the same outcome

@@ -3,37 +3,51 @@
 | Experiment | Seed | Robot | Success | 95% CI (Wilson) | Episodes | Latency p50 / p95 (ms) | Run |
 |---|---|---|---|---|---|---|---|
 | joint_none | 0 | franka_libero | 45.5% | 38.7–52.4 | 200 | 145 / 164 | `joint_none_s0_20261215-161318` |
+| joint_none | 0 | sawyer_metaworld | 25.0% | 19.5–31.4 | 200 | 120 / 130 | `joint_none_s0_20261215-161318` |
 | joint_padded | 0 | franka_libero | 46.0% | 39.2–52.9 | 200 | 152 / 168 | `joint_padded_s0_20261213-103518` |
 | joint_padded | 0 | sawyer_metaworld_padded | 5.5% | 3.1–9.6 | 200 | 132 / 141 | `joint_padded_s0_20261213-103518` |
 | joint_padded | 1 | franka_libero | 42.0% | 35.4–48.9 | 200 | 145 / 161 | `joint_padded_s1_20261215-190144` |
+| joint_padded | 1 | sawyer_metaworld_padded | 15.0% | 10.7–20.6 | 200 | 126 / 136 | `joint_padded_s1_20261215-190144` |
 | joint_semantic_40k | 0 | franka_libero | 57.0% | 50.1–63.7 | 200 | 172 / 217 | `joint_semantic_40k_s0_20261216-091524` |
+| joint_semantic_40k | 0 | sawyer_metaworld | 7.0% | 4.2–11.4 | 200 | 124 / 137 | `joint_semantic_40k_s0_20261216-091524` |
 | joint_semantic | 0 | franka_libero | 51.5% | 44.6–58.3 | 200 | 153 / 169 | `joint_semantic_s0_20261213-103518` |
 | joint_semantic | 0 | sawyer_metaworld | 15.5% | 11.1–21.2 | 200 | 130 / 140 | `joint_semantic_s0_20261213-103518` |
 | joint_semantic | 1 | franka_libero | 46.0% | 39.2–52.9 | 200 | 160 / 181 | `joint_semantic_s1_20261213-141243` |
 | joint_semantic | 1 | sawyer_metaworld | 10.5% | 7.0–15.5 | 200 | 134 / 143 | `joint_semantic_s1_20261213-141243` |
 | joint_semantic | 2 | franka_libero | 44.0% | 37.3–50.9 | 200 | 153 / 170 | `joint_semantic_s2_20261215-161318` |
+| joint_semantic | 2 | sawyer_metaworld | 18.5% | 13.7–24.5 | 200 | 128 / 139 | `joint_semantic_s2_20261215-161318` |
 | joint_token | 0 | franka_libero | 49.5% | 42.6–56.4 | 200 | 147 / 162 | `joint_token_s0_20261215-185813` |
+| joint_token | 0 | sawyer_metaworld | 3.5% | 1.7–7.0 | 200 | 125 / 135 | `joint_token_s0_20261215-185813` |
 | joint_wm_aux | 0 | franka_libero | 49.5% | 42.6–56.4 | 200 | 171 / 215 | `joint_wm_aux_s0_20261216-091524` |
+| joint_wm_aux | 0 | sawyer_metaworld | 10.5% | 7.0–15.5 | 200 | 130 / 143 | `joint_wm_aux_s0_20261216-091524` |
 | spec_libero | 0 | franka_libero | 30.5% | 24.5–37.2 | 200 | 149 / 168 | `spec_libero_s0_20261212-143726` |
 | spec_libero | 1 | franka_libero | 15.0% | 10.7–20.6 | 200 | 161 / 198 | `spec_libero_s1_20261216-131426` |
 | spec_metaworld | 0 | sawyer_metaworld | 60.0% | 53.1–66.5 | 200 | 128 / 139 | `spec_metaworld_s0_20261212-143726` |
+| spec_metaworld | 1 | sawyer_metaworld | 46.0% | 39.2–52.9 | 200 | 121 / 133 | `spec_metaworld_s1_20261216-154008` |
 
 #### Paired differences
 
 | Comparison | Robot | Difference (points) | 95% CI (paired bootstrap) | Paired episodes | Runs |
 |---|---|---|---|---|---|
 | joint_semantic − spec_libero | franka_libero | +24.4 | +19.2 to +29.7 | 200 | `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_semantic_s2_20261215-161318`, `spec_libero_s0_20261212-143726`, `spec_libero_s1_20261216-131426` |
-| joint_semantic − spec_metaworld | sawyer_metaworld | -47.0 | -54.0 to -39.8 | 200 | `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `spec_metaworld_s0_20261212-143726` |
+| joint_semantic − spec_metaworld | sawyer_metaworld | -38.2 | -44.5 to -31.7 | 200 | `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_semantic_s2_20261215-161318`, `spec_metaworld_s0_20261212-143726`, `spec_metaworld_s1_20261216-154008` |
 | joint_semantic − joint_padded | franka_libero | +3.2 | -1.8 to +8.2 | 200 | `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_semantic_s2_20261215-161318`, `joint_padded_s0_20261213-103518`, `joint_padded_s1_20261215-190144` |
-| joint_semantic − joint_padded | sawyer_metaworld | +7.5 | +2.8 to +12.2 | 200 | `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_padded_s0_20261213-103518` |
+| joint_semantic − joint_padded | sawyer_metaworld | +4.6 | -0.0 to +9.2 | 200 | `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_semantic_s2_20261215-161318`, `joint_padded_s0_20261213-103518`, `joint_padded_s1_20261215-190144` |
 | joint_semantic − joint_none | franka_libero | +1.7 | -4.8 to +8.2 | 200 | `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_semantic_s2_20261215-161318`, `joint_none_s0_20261215-161318` |
+| joint_semantic − joint_none | sawyer_metaworld | -10.2 | -15.5 to -5.2 | 200 | `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_semantic_s2_20261215-161318`, `joint_none_s0_20261215-161318` |
 | joint_semantic − joint_token | franka_libero | -2.3 | -9.2 to +4.3 | 200 | `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_semantic_s2_20261215-161318`, `joint_token_s0_20261215-185813` |
+| joint_semantic − joint_token | sawyer_metaworld | +11.3 | +7.3 to +15.5 | 200 | `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_semantic_s2_20261215-161318`, `joint_token_s0_20261215-185813` |
 | joint_wm_aux − joint_semantic | franka_libero | +2.3 | -4.2 to +8.8 | 200 | `joint_wm_aux_s0_20261216-091524`, `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_semantic_s2_20261215-161318` |
+| joint_wm_aux − joint_semantic | sawyer_metaworld | -4.3 | -9.8 to +1.3 | 200 | `joint_wm_aux_s0_20261216-091524`, `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_semantic_s2_20261215-161318` |
 | joint_semantic_40k − joint_semantic | franka_libero | +9.8 | +3.3 to +16.3 | 200 | `joint_semantic_40k_s0_20261216-091524`, `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_semantic_s2_20261215-161318` |
+| joint_semantic_40k − joint_semantic | sawyer_metaworld | -7.8 | -12.3 to -3.3 | 200 | `joint_semantic_40k_s0_20261216-091524`, `joint_semantic_s0_20261213-103518`, `joint_semantic_s1_20261213-141243`, `joint_semantic_s2_20261215-161318` |
+| joint_semantic_40k − spec_metaworld | sawyer_metaworld | -46.0 | -52.5 to -39.2 | 200 | `joint_semantic_40k_s0_20261216-091524`, `spec_metaworld_s0_20261212-143726`, `spec_metaworld_s1_20261216-154008` |
 | joint_padded seed 1 − seed 0 (noise floor) | franka_libero | -4.0 | -11.0 to +3.0 | 200 | `joint_padded_s1_20261215-190144`, `joint_padded_s0_20261213-103518` |
+| joint_padded seed 1 − seed 0 (noise floor) | sawyer_metaworld | +9.5 | +3.5 to +15.5 | 200 | `joint_padded_s1_20261215-190144`, `joint_padded_s0_20261213-103518` |
 | joint_semantic seed 1 − seed 0 (noise floor) | franka_libero | -5.5 | -13.0 to +2.5 | 200 | `joint_semantic_s1_20261213-141243`, `joint_semantic_s0_20261213-103518` |
 | joint_semantic seed 1 − seed 0 (noise floor) | sawyer_metaworld | -5.0 | -10.5 to +0.0 | 200 | `joint_semantic_s1_20261213-141243`, `joint_semantic_s0_20261213-103518` |
 | spec_libero seed 1 − seed 0 (noise floor) | franka_libero | -15.5 | -22.5 to -9.0 | 200 | `spec_libero_s1_20261216-131426`, `spec_libero_s0_20261212-143726` |
+| spec_metaworld seed 1 − seed 0 (noise floor) | sawyer_metaworld | -14.0 | -22.0 to -5.5 | 200 | `spec_metaworld_s1_20261216-154008`, `spec_metaworld_s0_20261212-143726` |
 
 #### Released SmolVLA checkpoints on the same tasks
 
@@ -52,10 +66,17 @@
 | spec_libero s0 | franka_libero | 0 | 90.0% | 69.9–97.2 | 20 | +40.0 (+15.0 to +65.0) |
 | spec_libero s1 | franka_libero | 0 | 60.0% | 38.7–78.1 | 20 | +10.0 (-15.0 to +35.0) |
 | released SmolVLA `lerobot/smolvla_metaworld` | sawyer_metaworld | 0–9 | 58.0% | 48.2–67.2 | 100 | — |
+| joint_none s0 | sawyer_metaworld | 0–9 | 25.0% | 19.5–31.4 | 200 | not paired: different initial states |
 | joint_padded s0 | sawyer_metaworld | 0–9 | 5.5% | 3.1–9.6 | 200 | not paired: different initial states |
+| joint_padded s1 | sawyer_metaworld | 0–9 | 15.0% | 10.7–20.6 | 200 | not paired: different initial states |
+| joint_semantic_40k s0 | sawyer_metaworld | 0–9 | 7.0% | 4.2–11.4 | 200 | not paired: different initial states |
 | joint_semantic s0 | sawyer_metaworld | 0–9 | 15.5% | 11.1–21.2 | 200 | not paired: different initial states |
 | joint_semantic s1 | sawyer_metaworld | 0–9 | 10.5% | 7.0–15.5 | 200 | not paired: different initial states |
+| joint_semantic s2 | sawyer_metaworld | 0–9 | 18.5% | 13.7–24.5 | 200 | not paired: different initial states |
+| joint_token s0 | sawyer_metaworld | 0–9 | 3.5% | 1.7–7.0 | 200 | not paired: different initial states |
+| joint_wm_aux s0 | sawyer_metaworld | 0–9 | 10.5% | 7.0–15.5 | 200 | not paired: different initial states |
 | spec_metaworld s0 | sawyer_metaworld | 0–9 | 60.0% | 53.1–66.5 | 200 | not paired: different initial states |
+| spec_metaworld s1 | sawyer_metaworld | 0–9 | 46.0% | 39.2–52.9 | 200 | not paired: different initial states |
 
 #### Held-out demonstrations
 
@@ -100,16 +121,31 @@
 | Run | Robot | AUROC (failure) | Median lead (steps) | False-alarm rate | Threshold | Failures |
 |---|---|---|---|---|---|---|
 | `joint_none_s0_20261215-161318` | franka_libero | 0.545 | 240 | 0.86 | 0.0023 | 109/200 |
+| `joint_none_s0_20261215-161318` | sawyer_metaworld | 0.669 | 484 | 0.88 | 0.0018 | 150/200 |
 | `joint_padded_s0_20261213-103518` | franka_libero | 0.591 | 248 | 0.80 | 0.0023 | 108/200 |
 | `joint_padded_s1_20261215-190144` | franka_libero | 0.607 | 248 | 0.85 | 0.0023 | 116/200 |
 | `joint_semantic_40k_s0_20261216-091524` | franka_libero | 0.579 | 240 | 0.81 | 0.0023 | 86/200 |
+| `joint_semantic_40k_s0_20261216-091524` | sawyer_metaworld | 0.503 | 484 | 0.93 | 0.0018 | 186/200 |
 | `joint_semantic_s0_20261213-103518` | franka_libero | 0.601 | 240 | 0.81 | 0.0023 | 97/200 |
 | `joint_semantic_s0_20261213-103518` | sawyer_metaworld | 0.426 | 476 | 0.87 | 0.0018 | 169/200 |
 | `joint_semantic_s1_20261213-141243` | franka_libero | 0.582 | 240 | 0.84 | 0.0023 | 108/200 |
 | `joint_semantic_s1_20261213-141243` | sawyer_metaworld | 0.405 | 476 | 0.95 | 0.0018 | 179/200 |
 | `joint_semantic_s2_20261215-161318` | franka_libero | 0.599 | 240 | 0.90 | 0.0023 | 112/200 |
+| `joint_semantic_s2_20261215-161318` | sawyer_metaworld | 0.486 | 476 | 0.95 | 0.0018 | 163/200 |
 | `joint_token_s0_20261215-185813` | franka_libero | 0.695 | 248 | 0.85 | 0.0023 | 101/200 |
+| `joint_token_s0_20261215-185813` | sawyer_metaworld | 0.382 | 476 | 1.00 | 0.0018 | 193/200 |
 | `joint_wm_aux_s0_20261216-091524` | franka_libero | 0.563 | 248 | 0.83 | 0.0023 | 101/200 |
+| `joint_wm_aux_s0_20261216-091524` | sawyer_metaworld | 0.593 | 484 | 1.00 | 0.0018 | 179/200 |
 | `spec_libero_s0_20261212-143726` | franka_libero | 0.591 | 240 | 0.82 | 0.0023 | 139/200 |
 | `spec_libero_s1_20261216-131426` | franka_libero | 0.505 | 240 | 0.83 | 0.0023 | 170/200 |
 | `spec_metaworld_s0_20261212-143726` | sawyer_metaworld | 0.622 | 468 | 0.77 | 0.0018 | 80/200 |
+| `spec_metaworld_s1_20261216-154008` | sawyer_metaworld | 0.596 | 452 | 0.80 | 0.0018 | 108/200 |
+
+#### Same checkpoint, same initial states, evaluated twice
+
+| Run | Robot | First evaluation | Repeat | Same outcome | Repeat − first (paired bootstrap) |
+|---|---|---|---|---|---|
+| `joint_padded_s0_20261213-103518` | sawyer_metaworld_padded | 5.5% | 8.5% | 176/200 | +3.0 (-1.5 to +8.0) |
+| `joint_semantic_s0_20261213-103518` | sawyer_metaworld | 15.5% | 14.0% | 181/200 | -1.5 (-5.5 to +2.5) |
+| `joint_semantic_s1_20261213-141243` | sawyer_metaworld | 10.5% | 10.0% | 175/200 | -0.5 (-5.5 to +4.5) |
+| `spec_metaworld_s0_20261212-143726` | sawyer_metaworld | 60.0% | 58.0% | 144/200 | -2.0 (-9.5 to +5.5) |

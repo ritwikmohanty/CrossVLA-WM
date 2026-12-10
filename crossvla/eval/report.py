@@ -82,6 +82,17 @@ def load_runs(root: Path) -> list[Run]:
     return runs
 
 
+def load_repeats(root: Path, runs: list[Run]) -> list[tuple[Run, Run]]:
+    """(first evaluation, repeat) pairs: <root>/<run name>/eval/ holds a second evaluation of that run's checkpoint.
+    The first evaluation stays the result of record; the repeat measures how far a rerun moves it."""
+    by_name = {run.name: run for run in runs}
+    repeats = []
+    for path in sorted(p.parent for p in Path(root).glob("*/eval")):
+        first = by_name[path.name]  # a repeat of a run that is not in the results is an error
+        repeats.append((first, Run(first.name, first.experiment, first.seed, path)))
+    return repeats
+
+
 def _table(header: list[str], rows: list[list]) -> str:
     lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
     return "\n".join(lines + ["| " + " | ".join(str(c) for c in row) + " |" for row in rows])
@@ -208,7 +219,22 @@ def surprise_table(runs: list[Run]) -> str:
     return _table(header, rows)
 
 
-def render(runs: list[Run], refs: list[Reference] = ()) -> str:
+def repeat_table(repeats: list[tuple[Run, Run]]) -> str:
+    rows = []
+    for first, second in repeats:
+        for robot in second.robots():
+            a = {(e["task_index"], e["init_id"]): e["success"] for e in first.episodes(robot)}
+            b = {(e["task_index"], e["init_id"]): e["success"] for e in second.episodes(robot)}
+            keys = sorted(set(a) & set(b))
+            x, y = np.array([a[k] for k in keys], float), np.array([b[k] for k in keys], float)
+            diff, lo, hi = paired_bootstrap(y, x)
+            rows.append([f"`{first.name}`", robot, f"{100 * x.mean():.1f}%", f"{100 * y.mean():.1f}%",
+                         f"{int((x == y).sum())}/{len(keys)}", f"{100 * diff:+.1f} ({100 * lo:+.1f} to {100 * hi:+.1f})"])
+    header = ["Run", "Robot", "First evaluation", "Repeat", "Same outcome", "Repeat − first (paired bootstrap)"]
+    return _table(header, rows)
+
+
+def render(runs: list[Run], refs: list[Reference] = (), repeats: list[tuple[Run, Run]] = ()) -> str:
     sections = [
         ("Success rate", success_table(runs)),
         ("Paired differences", comparison_table(runs)),
@@ -216,6 +242,7 @@ def render(runs: list[Run], refs: list[Reference] = ()) -> str:
         ("Held-out demonstrations", heldout_table(runs)),
         ("World model against its baselines (cosine error, lower is better)", world_model_table(runs)),
         ("Surprise as a failure predictor", surprise_table(runs)),
+        ("Same checkpoint, same initial states, evaluated twice", repeat_table(list(repeats))),
     ]
     return "\n\n".join(f"#### {title}\n\n{table}" for title, table in sections if table.count("\n") > 1)
 

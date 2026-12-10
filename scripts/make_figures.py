@@ -118,13 +118,16 @@ def differences_figure(runs, out: Path) -> None:
         c = COLORS["released"] if noise else (COLORS["spec"] if d > 0 else "#ec4647")
         ax.plot([lo, hi], [y, y], color=c, lw=2, solid_capstyle="round")
         ax.plot(d, y, "D", color=c, ms=7, mec="white", mew=1.5)
-        ax.text(max(hi, d) + 2, y, f"{d:+.1f}", va="center", fontsize=9)
+        if d >= 0:  # the value sits beyond the interval's far end, clear of the zero line
+            ax.text(hi + 2, y, f"{d:+.1f}", va="center", fontsize=9)
+        else:
+            ax.text(lo - 2, y, f"{d:+.1f}", va="center", ha="right", fontsize=9)
     ax.axvline(0, color=MUTED, lw=1)
     ax.set_yticks(range(len(rows)), [r[0] for r in reversed(rows)], fontsize=9)
     ax.set_xlabel("Difference in success rate (points), 95% paired bootstrap over (task, initial state)")
     ax.grid(axis="x", color=GRID, lw=0.8)
     ax.set_axisbelow(True)
-    ax.set_xlim(-60, 35)
+    ax.set_xlim(-66, 35)
     fig.tight_layout()
     save(fig, out, "differences")
 
