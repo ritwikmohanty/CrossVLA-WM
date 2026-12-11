@@ -44,3 +44,11 @@ Attach the `crossvla-features` dataset, then point `cache_dir` at it. `CACHE=/ka
 | Two runs at once, one per T4 | `!CUDA_VISIBLE_DEVICES=0 nohup python scripts/train.py --config configs/experiments/spec_libero.yaml --set cache_dir=$CACHE runs_dir=/kaggle/working/runs > /kaggle/working/a.log 2>&1 &` and the same with `CUDA_VISIBLE_DEVICES=1` for the second config, then `!tail -f /kaggle/working/a.log` |
 
 Checkpoints are written every `train.save_every` steps, so a session that hits Kaggle's 12-hour limit still leaves a usable checkpoint.
+
+## World model
+
+| Job | Cell 2 |
+|---|---|
+| E6 detached world model + gate G6 | `!python scripts/train_world_model.py --seed 0 --set cache_dir=$CACHE runs_dir=/kaggle/working/runs` (repeat with `--seed 1`) |
+
+`runs/world_model_*/wm_eval.json` holds the cosine error per offset for the model, copy-current and shuffled actions, and `g6_pass`.

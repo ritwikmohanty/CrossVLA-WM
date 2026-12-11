@@ -1,0 +1,13 @@
+# E6 (detached): latent world model trained on the cached features of both robots.
+base: ../base.yaml
+name: world_model
+robots: [configs/robots/franka_libero.yaml, configs/robots/sawyer_metaworld.yaml]
+world_model:
+  d: 384
+  layers: 4
+  heads: 6
+  d_emb: 64
+  lr: 3.0e-4
+  steps: 10000
+  batch_size: 128
+  eval_batches: 40
