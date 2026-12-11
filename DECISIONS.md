@@ -16,3 +16,5 @@ Every deviation from the design spec, with the reason. Newest last.
 | 2026-12-12 | MuJoCo pinned to 3.3.x | Meta-World 3.0.0 fails to build its scenes under MuJoCo 4.x |
 | 2026-12-12 | World model in detached mode only; its input is the pooled frozen main-camera latent plus canonical state (not the backbone's context), and it owns its robot embedding | Trains on the feature cache alone, with no backbone pass; the auxiliary-loss mode moves to the roadmap |
 | 2026-12-12 | The shuffled-action baseline rolls action chunks by one position within the batch | A roll never leaves a sample paired with its own actions, unlike a random permutation |
+| 2026-12-12 | Rollouts run on GPU (Kaggle T4, or MPS on a 16 GB Mac), not on Kaggle CPU sessions | Measured on the M1 CPU: about 0.7 s per control step, so 200 Meta-World episodes would take several hours per checkpoint |
+| 2026-12-12 | No rollout videos or failure-taxonomy labels in the two-day build | Time; per-step latents and success logs are kept, and videos move to the roadmap |

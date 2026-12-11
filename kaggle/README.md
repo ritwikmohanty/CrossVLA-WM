@@ -52,3 +52,16 @@ Checkpoints are written every `train.save_every` steps, so a session that hits K
 | E6 detached world model + gate G6 | `!python scripts/train_world_model.py --seed 0 --set cache_dir=$CACHE runs_dir=/kaggle/working/runs` (repeat with `--seed 1`) |
 
 `runs/world_model_*/wm_eval.json` holds the cosine error per offset for the model, copy-current and shuffled actions, and `g6_pass`.
+
+## Evaluation
+
+Rollouts need a GPU: on CPU one control step (vision encoder + backbone) takes about 0.7 s, so 200 episodes would take hours. On a T4, run two evaluations at once, one per GPU. A 16 GB Mac works too (`--device mps`, Meta-World only; LIBERO needs Linux).
+
+| Job | Cell 2 |
+|---|---|
+| Meta-World, one checkpoint | `!python scripts/evaluate.py --run /kaggle/working/runs/<run> --robot sawyer_metaworld` |
+| LIBERO, one checkpoint | `!MUJOCO_GL=egl python scripts/evaluate.py --run /kaggle/working/runs/<run> --robot franka_libero` |
+| With the world model (surprise logging) | add `--world-model /kaggle/working/runs/<world_model_run>` |
+| Split across machines | add `--tasks 0 1 2 3 4` on one and `--tasks 5 6 7 8 9` on the other; finished tasks are skipped on restart |
+
+`joint_padded` runs evaluate Meta-World with `--robot sawyer_metaworld_padded`.

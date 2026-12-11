@@ -57,7 +57,7 @@ class Backbone(ContextEncoder):
         from peft import LoraConfig, get_peft_model
         from transformers import AutoModelForImageTextToText, AutoTokenizer
 
-        full = AutoModelForImageTextToText.from_pretrained(model_id, torch_dtype=torch.float32)
+        full = AutoModelForImageTextToText.from_pretrained(model_id, dtype=torch.float32)
         hidden = full.config.text_config.hidden_size
         super().__init__(d_model=hidden, d_img=hidden)
 

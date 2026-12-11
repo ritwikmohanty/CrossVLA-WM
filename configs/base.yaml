@@ -8,6 +8,7 @@ robots: [configs/robots/franka_libero.yaml]
 model:
   backbone: smolvlm2  # or tiny (tests, CPU smoke runs)
   num_lm_layers: 16
+  tokens_per_image: 16  # must match the feature cache (scripts/cache_features.py --tokens)
   lora: {r: 16, alpha: 32, dropout: 0.05}
   head: {d: 512, layers: 6, heads: 8}
   conditioning: none  # none | token | film
