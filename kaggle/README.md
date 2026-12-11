@@ -2,9 +2,12 @@
 
 Every job is the same three cells in a fresh notebook (GPU T4 x2, Internet on; both need a verified phone number).
 
-```bash
-# 1. setup
-!git clone https://github.com/ritwikmohanty/CrossVLA-WM.git
+```python
+# 1. setup. While the repo is private, add a read-only GitHub token as a Kaggle secret named GITHUB_TOKEN
+#    (Add-ons -> Secrets). Once the repo is public, clone without the token.
+from kaggle_secrets import UserSecretsClient
+token = UserSecretsClient().get_secret("GITHUB_TOKEN")
+!git clone -q https://{token}@github.com/ritwikmohanty/CrossVLA-WM.git
 %cd CrossVLA-WM
 !pip install -q -e ".[model,sim,test]"
 ```
