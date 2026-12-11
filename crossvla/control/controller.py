@@ -22,6 +22,8 @@ class Controller:
         self.policy, self.robot, self.vision = policy, robot, vision
         self.n_exec, self.world_model, self.device = n_exec, world_model, torch.device(device)
         self.generator = torch.Generator(device=self.device).manual_seed(seed)
+        if world_model is not None:
+            world_model.check_schema(robot.schema)
 
     @torch.no_grad()
     def act(self, obs: Obs) -> tuple[np.ndarray, dict]:

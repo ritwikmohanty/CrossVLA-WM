@@ -19,6 +19,13 @@ def test_auroc_undefined_with_one_class():
     assert surprise_metrics([episode(True, [0.1, 0.2])] * 3, threshold=0.5)["auroc"] is None
 
 
-def test_only_first_half_scored():
+def test_only_early_window_scored():
     late = [episode(False, [0.1, 0.1, 0.9, 0.9]), episode(True, [0.2, 0.2, 0.2, 0.2])]
-    assert surprise_metrics(late, threshold=0.5)["auroc"] == 0.0
+    assert surprise_metrics(late, threshold=0.5, early_steps=2)["auroc"] == 0.0
+
+
+def test_episode_length_alone_gives_no_signal():  # review: max over a longer trace is larger by chance
+    rng = np.random.default_rng(0)
+    eps = [episode(False, rng.random(60).tolist(), steps=500) for _ in range(200)]
+    eps += [episode(True, rng.random(5).tolist(), steps=40) for _ in range(200)]
+    assert abs(surprise_metrics(eps, threshold=2.0)["auroc"] - 0.5) < 0.1

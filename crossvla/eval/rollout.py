@@ -1,5 +1,8 @@
 from dataclasses import dataclass, field
 
+import json
+from pathlib import Path
+
 import numpy as np
 
 from crossvla.control.controller import Controller
@@ -19,6 +22,11 @@ class EpisodeRecord:
     def summary(self) -> dict:
         return {"task_index": self.task_index, "init_id": self.init_id, "success": self.success, "steps": self.steps,
                 "latency_ms": [round(x, 2) for x in self.latency_ms]}
+
+
+def already_evaluated(result_path: Path, world_model: str | None) -> bool:
+    """A task is skipped on resume only if it was evaluated with the same world model (or none)."""
+    return result_path.exists() and json.loads(result_path.read_text()).get("world_model") == world_model
 
 
 def run_episode(env: EnvAdapter, controller: Controller, task_index: int, init_id: int) -> EpisodeRecord:

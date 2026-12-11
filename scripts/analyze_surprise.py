@@ -51,6 +51,7 @@ def main() -> None:
     device = resolve_device(args.device)
     schema = EmbodimentSchema.load(f"configs/robots/{args.robot}.yaml")
     world_model = load_world_model(args.world_model, str(device))
+    world_model.check_schema(schema)
     threshold = float(np.percentile(demo_surprise(world_model, FeatureStore(args.cache), schema, device), 95))
 
     out = args.run / "eval" / args.robot
