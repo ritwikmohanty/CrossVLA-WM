@@ -50,6 +50,11 @@ class EmbodimentSchema:
         if unknown or "main" not in self.cameras:
             raise ValueError(f"{self.name}: cameras must include main and use slots {CAMERA_SLOTS}")
 
+    @property
+    def cache_name(self) -> str:
+        """Which robot's cached data this schema reads; variants of one robot (e.g. padded) share a cache."""
+        return self.data.get("cache_name", self.name)
+
     def hash(self) -> str:
         dump = yaml.safe_dump(asdict(self), sort_keys=True)
         return hashlib.sha256(dump.encode()).hexdigest()[:12]
