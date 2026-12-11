@@ -15,6 +15,15 @@ cameras:
   main: observation.image
 data:
   repo_id: lerobot/metaworld_mt50
-  revision: main
-  tasks: [reach, push, pick-place, door-open, drawer-open, drawer-close, button-press-topdown, peg-insert-side, window-open, window-close]
-  image_flip: false
+  revision: null  # pinned to a commit after the probe
+  tasks:  # 7 easy + 3 medium (spec 5.7); bin-picking, basketball and peg-insert need the gripper
+    - {env: reach-v3, instruction: "Reach a goal position"}
+    - {env: button-press-topdown-v3, instruction: "Press a button from the top"}
+    - {env: door-open-v3, instruction: "Open a door with a revolving joint"}
+    - {env: drawer-open-v3, instruction: "Open a drawer"}
+    - {env: drawer-close-v3, instruction: "Push and close a drawer"}
+    - {env: window-open-v3, instruction: "Push and open a window"}
+    - {env: window-close-v3, instruction: "Push and close a window"}
+    - {env: peg-insert-side-v3, instruction: "Insert a peg sideways"}
+    - {env: bin-picking-v3, instruction: "Grasp the puck from one bin and place it into another bin"}
+    - {env: basketball-v3, instruction: "Dunk the basketball into the basket"}
