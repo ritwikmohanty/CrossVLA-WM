@@ -41,3 +41,26 @@ def build_store(root, seed: int = 0) -> FeatureStore:
 @pytest.fixture(scope="session")
 def store(tmp_path_factory) -> FeatureStore:
     return build_store(tmp_path_factory.mktemp("cache"))
+
+
+def make_batch(store: FeatureStore, robots: tuple[str, ...], size: int = 4, tokenize=None) -> dict:
+    from crossvla.data.dataset import CrossEmbodimentDataset, build_robot_data, collate
+    from crossvla.model.backbone import TinyBackbone
+
+    data = [build_robot_data(store, schema(r)) for r in robots]
+    ds = CrossEmbodimentDataset(store, data, "train")
+    step = max(len(ds) // size, 1)
+    return collate([ds[i * step] for i in range(size)], tokenize or TinyBackbone().tokenize)
+
+
+def tiny_policy(conditioning: str = "film"):
+    from crossvla.model.backbone import TinyBackbone
+    from crossvla.model.conditioning import Conditioner
+    from crossvla.model.flow_head import FlowHead
+    from crossvla.model.policy import Policy
+
+    torch.manual_seed(0)
+    backbone = TinyBackbone()
+    head = FlowHead(d=32, layers=2, heads=4, d_ctx=backbone.d_model)
+    cond = Conditioner(conditioning, 2, d_emb=8, d_lm=backbone.d_model, film_dims=head.film_dims)
+    return Policy(backbone, head, cond)
