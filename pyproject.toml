@@ -1,0 +1,28 @@
+[project]
+name = "crossvla"
+version = "0.1.0"
+description = "One vision-language-action policy for several robots, with a latent world model."
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.2",
+    "numpy",
+    "omegaconf>=2.3",
+    "pyyaml",
+    "scikit-learn",
+]
+
+[project.optional-dependencies]
+model = ["transformers>=4.50", "peft>=0.13", "pillow"]
+sim = ["lerobot"]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["crossvla*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: needs the real SmolVLM2 weights (run on Kaggle)"]
+addopts = "-m 'not slow'"
+
+[tool.ruff]
+line-length = 120
