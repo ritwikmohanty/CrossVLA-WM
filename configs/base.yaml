@@ -20,7 +20,7 @@ data:
   mixture_alpha: 1.0  # p_robot ∝ N^alpha: 1 proportional, 0 uniform
 
 train:
-  steps: 20000  # set from the measured T4 throughput (DECISIONS.md)
+  steps: 20000  # 0.39 s/step on one T4, so about 2.2 h a run (DECISIONS.md)
   batch_size: 32
   grad_accum: 2
   lr_head: 1.0e-4
