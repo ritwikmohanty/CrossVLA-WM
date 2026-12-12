@@ -11,6 +11,7 @@ token = UserSecretsClient().get_secret("GITHUB_TOKEN")
 !git clone -q https://{token}@github.com/ritwikmohanty/CrossVLA-WM.git
 %cd CrossVLA-WM
 !pip install -q -e ".[model,sim,test]"
+!pip uninstall -y -q torchao   # Kaggle ships torchao 0.10, which peft rejects at LoRA setup; nothing here uses it
 !bash kaggle/setup_rendering.sh   # prints which rendering backend works, e.g. "egl: works"
 %env MUJOCO_GL=egl
 %env PYOPENGL_PLATFORM=egl
