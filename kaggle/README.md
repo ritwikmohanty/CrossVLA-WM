@@ -27,7 +27,7 @@ LIBERO renders headless with `MUJOCO_GL=egl`. If LIBERO asks about a dataset pat
 
 | Job | Cell 2 | Output |
 |---|---|---|
-| Probe | `!MUJOCO_GL=egl printf 'N\n' \| python scripts/probe.py --out results` | `results/probe.json`, `results/probe_frames.png` |
+| Probe | `!printf 'N\n' \| MUJOCO_GL=egl python scripts/probe.py --out results` | `results/probe.json`, `results/probe_frames.png` |
 | Cache LIBERO features | `!python scripts/cache_features.py --robot configs/robots/franka_libero.yaml --out /kaggle/working/cache` | ~3.3 GB |
 | Cache Meta-World features | `!python scripts/cache_features.py --robot configs/robots/sawyer_metaworld.yaml --out /kaggle/working/cache` | ~1.5 GB |
 
