@@ -7,6 +7,7 @@ Every job is the same three cells in a fresh notebook (GPU T4 x2, Internet on; b
 #    (Add-ons -> Secrets). Once the repo is public, clone without the token.
 from kaggle_secrets import UserSecretsClient
 token = UserSecretsClient().get_secret("GITHUB_TOKEN")
+%cd /tmp
 !git clone -q https://{token}@github.com/ritwikmohanty/CrossVLA-WM.git
 %cd CrossVLA-WM
 !pip install -q -e ".[model,sim,test]"
@@ -21,7 +22,7 @@ If the script prints `egl: fails` and `osmesa: works`, set both variables to `os
 ```
 
 ```bash
-# 3. keep the outputs: everything under /kaggle/working is saved with the notebook version
+# 3. keep the outputs: only /kaggle/working is saved with the notebook version (the repo lives in /tmp)
 !cp -r results /kaggle/working/ 2>/dev/null; cp -r runs /kaggle/working/ 2>/dev/null; true
 ```
 
@@ -35,17 +36,22 @@ Simulators render headless with the backend set in cell 1. If LIBERO asks about 
 
 ## Feature cache (one background run, both robots)
 
-Make a new notebook named `crossvla-cache` with the same settings (GPU T4 x2, Internet on, `GITHUB_TOKEN` secret attached) and two cells: cell 1 from above (the rendering lines can be left out), then
+Make a new notebook with the same settings (GPU T4 x2, Internet on, `GITHUB_TOKEN` secret ticked under Add-ons → Secrets) and two cells: cell 1 from above (the rendering lines can be left out), then
 
 ```bash
-!CUDA_VISIBLE_DEVICES=0 python scripts/cache_features.py --robot configs/robots/franka_libero.yaml --out /kaggle/working/cache > /kaggle/working/cache_libero.log 2>&1 & CUDA_VISIBLE_DEVICES=1 python scripts/cache_features.py --robot configs/robots/sawyer_metaworld.yaml --out /kaggle/working/cache > /kaggle/working/cache_metaworld.log 2>&1 & wait; tail -n 3 /kaggle/working/cache_*.log; ls /kaggle/working/cache/*
+!CUDA_VISIBLE_DEVICES=0 python scripts/cache_features.py --robot configs/robots/franka_libero.yaml --out /tmp/cache > /kaggle/working/cache_libero.log 2>&1 & CUDA_VISIBLE_DEVICES=1 python scripts/cache_features.py --robot configs/robots/sawyer_metaworld.yaml --out /tmp/cache > /kaggle/working/cache_metaworld.log 2>&1 & wait; tail -n 3 /kaggle/working/cache_*.log; tar -cf /kaggle/working/cache.tar -C /tmp cache && ls -lh /kaggle/working
 ```
 
-Then **Save Version → Save & Run All (Commit)**. It runs in the background (the browser can be closed) and its `/kaggle/working` becomes the notebook's output: about 3.3 GB for LIBERO and 1.5 GB for Meta-World. Training notebooks attach it with **Add Input → Your Work → crossvla-cache**; `!ls /kaggle/input` shows where it is mounted.
+Then **Save Version → Save & Run All (Commit)**. It runs in the background (the browser can be closed). The cache is a few thousand small files, which Kaggle drops when it saves a version's output, so it is saved as one `cache.tar` (about 5 GB). Training notebooks attach it with **Add Input → Your Work → Notebooks**, then unpack it:
+
+```python
+!tar -xf $(find -L /kaggle/input -name cache.tar | head -1) -C /tmp
+CACHE = "/tmp/cache"
+```
 
 ## Training
 
-Attach the `crossvla-cache` notebook output, then point `cache_dir` at its `cache` folder, e.g. `CACHE=/kaggle/input/crossvla-cache/cache` (check the path with `!ls /kaggle/input`).
+Attach the cache notebook's output and unpack `cache.tar` as above, so `CACHE=/tmp/cache`.
 
 | Job | Cell 2 |
 |---|---|
