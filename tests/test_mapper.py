@@ -15,7 +15,7 @@ def load(name: str) -> EmbodimentSchema:
 def test_round_trip_exact(name):
     schema = load(name)
     mapper = Mapper(schema)
-    a = torch.randn(5, 16, len(schema.action))
+    a = torch.rand(5, 16, len(schema.action)) * 2 - 1  # within every simulator's command bounds
     assert torch.equal(mapper.from_canonical(mapper.to_canonical(a)), a)
 
 
@@ -61,3 +61,9 @@ def test_state_flip_applied():
     )
     state, _ = Mapper(schema).state_to_canonical(torch.tensor([0.0, 0.0, 0.0, 0.5]))
     assert state[6] == -0.5
+
+
+def test_demo_actions_clipped_to_simulator_bounds():  # Meta-World clips xyz commands to ±1; its demos reach ±11
+    m = Mapper(load("sawyer_metaworld"))
+    out = m.to_canonical(torch.tensor([[10.9, -3.3, 0.5, 0.6]]))
+    assert out[0, [0, 1, 2, 6]].tolist() == pytest.approx([1.0, -1.0, 0.5, 0.6])

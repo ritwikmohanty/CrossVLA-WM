@@ -23,7 +23,7 @@ cameras:
   wrist: observation.images.image2
 data:
   repo_id: HuggingFaceVLA/libero
-  revision: null  # pinned to a commit after the probe
+  revision: 86958911c0f959db2bbbdb107eb3e17c5f9c798e  # pinned from the probe
   suite: libero_spatial
   tasks:  # LIBERO-Spatial; env = task id in the suite (the probe checks ids against instructions)
     - {env: 0, instruction: "pick up the black bowl between the plate and the ramekin and place it on the plate"}
