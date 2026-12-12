@@ -88,6 +88,16 @@ def test_resume_skips_only_matching_world_model(tmp_path):
     from crossvla.eval.rollout import already_evaluated
 
     path = tmp_path / "task00.json"
-    assert not already_evaluated(path, None)
-    path.write_text(json.dumps({"world_model": None}))
-    assert already_evaluated(path, None) and not already_evaluated(path, "world_model_s0")
+    assert not already_evaluated(path, None, [0, 1])
+    path.write_text(json.dumps({"world_model": None, "episodes": [{"init_id": 0}, {"init_id": 1}]}))
+    assert already_evaluated(path, None, [0, 1]) and not already_evaluated(path, "world_model_s0", [0, 1])
+
+
+def test_resume_reruns_a_partial_smoke_test(tmp_path):
+    import json
+
+    from crossvla.eval.rollout import already_evaluated
+
+    path = tmp_path / "task00.json"
+    path.write_text(json.dumps({"world_model": None, "episodes": [{"init_id": 0}, {"init_id": 1}]}))
+    assert not already_evaluated(path, None, list(range(20)))

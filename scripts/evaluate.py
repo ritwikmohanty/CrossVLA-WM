@@ -45,7 +45,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     for t in tasks:
         path = out / f"task{t:02d}.json"
-        if already_evaluated(path, args.world_model.name if args.world_model else None):
+        if already_evaluated(path, args.world_model.name if args.world_model else None, inits):
             continue
         records = []
         for init in inits:
