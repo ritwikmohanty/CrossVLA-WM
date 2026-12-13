@@ -1,0 +1,16 @@
+{
+  "git_commit": "7b8bde2dc1d337251d9736f14058818657cd11aa",
+  "seed": 0,
+  "torch_version": "2.10.0+cu128",
+  "dataset_revisions": {
+    "franka_libero": {
+      "repo_id": "HuggingFaceVLA/libero",
+      "revision": "86958911c0f959db2bbbdb107eb3e17c5f9c798e"
+    }
+  },
+  "schema_hashes": {
+    "franka_libero": "6f75c32e08e4"
+  },
+  "device": "cuda",
+  "trainable_params": 28836679
+}
