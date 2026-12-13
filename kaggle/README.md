@@ -148,6 +148,22 @@ cd /kaggle/working && tar -cf eval_metaworld.tar runs/*/eval && rm -rf runs && l
 
 Each `grep -c` should print 400 (two runs x 200 episodes). A smaller count means a run stopped early; its log says why.
 
+### Meta-World on a Mac instead
+
+Meta-World also runs on Apple silicon (`--device mps`). Copy the repo with `runs/` (the Meta-World policies and `world_model_s0_...`), then in the repo folder:
+
+```bash
+python3.11 -m venv .venv && source .venv/bin/activate && pip install -e ".[model]" "lerobot[metaworld]==0.4.4" "mujoco>=3.3,<3.4"
+```
+
+Each evaluation is one command, wrapped in `caffeinate -i` so the Mac does not sleep, for example:
+
+```bash
+caffeinate -i python scripts/evaluate.py --run runs/spec_metaworld_s0_20261212-143726 --robot sawyer_metaworld --device mps --world-model runs/world_model_s0_20261213-141121
+```
+
+Two machines can share one run with `--tasks 0 1 2 3 4` and `--tasks 5 6 7 8 9`; copy both `eval/sawyer_metaworld/` folders into the same run afterwards.
+
 ## Analysis and tables
 
 | Job | Cell 2 |
