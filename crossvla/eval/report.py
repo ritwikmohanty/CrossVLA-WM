@@ -25,6 +25,9 @@ COMPARISONS = [
     ("joint_semantic_40k", "joint_semantic", "franka_libero"),  # H1 confound: twice the steps
     ("joint_semantic_40k", "joint_semantic", "sawyer_metaworld"),
     ("joint_semantic_40k", "spec_metaworld", "sawyer_metaworld"),  # does the Sawyer gap close with equal updates?
+    ("joint_sawyer80", "joint_semantic", "franka_libero"),  # E5: 80% Sawyer samples vs proportional (53/47)
+    ("joint_sawyer80", "joint_semantic", "sawyer_metaworld"),  # E5
+    ("joint_sawyer80", "spec_metaworld", "sawyer_metaworld"),  # does a Sawyer-heavy mix close the gap?
 ]
 BEGIN, END = "<!-- results:start -->", "<!-- results:end -->"
 

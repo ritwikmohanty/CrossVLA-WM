@@ -21,6 +21,7 @@ data:
   H: 16
   stride: 1
   mixture_alpha: 1.0  # p_robot ∝ N^alpha: 1 proportional, 0 uniform
+  mixture_weights: null  # E5: one share per robot, in `robots` order; overrides mixture_alpha when set
 
 train:
   steps: 20000  # 0.39 s/step on one T4, so about 2.2 h a run (DECISIONS.md)

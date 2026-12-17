@@ -36,7 +36,9 @@ def train_world_model(cfg: DictConfig) -> Path:
     train_ds = CrossEmbodimentDataset(store, robots, "train", cfg.data.H, cfg.data.stride)
     held_ds = CrossEmbodimentDataset(store, robots, "heldout", cfg.data.H, cfg.data.stride)
 
-    sampler = TemperatureSampler(train_ds.robot_sizes, cfg.data.mixture_alpha, w.steps * w.batch_size, cfg.seed)
+    samples = w.steps * w.batch_size
+    weights = cfg.data.get("mixture_weights")  # configs from before E5 have no such key
+    sampler = TemperatureSampler(train_ds.robot_sizes, cfg.data.mixture_alpha, samples, cfg.seed, weights)
     loader = DataLoader(train_ds, w.batch_size, sampler=sampler, collate_fn=collate, num_workers=cfg.train.num_workers,
                         drop_last=True)
     D = train_ds[0]["future_feats"].shape[-1]

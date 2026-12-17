@@ -1,0 +1,10 @@
+# E5: the joint model with 80% of its samples from the Sawyer. Proportional mixing already gives 53% / 47%, so
+# only explicit shares move it. At 20,000 steps the Sawyer gets ~16,000 steps' worth of samples, fewer than the
+# 40,000-step run's ~18,800 that still lost: a gain here would come from its share of each batch, not its count.
+base: ../base.yaml
+name: joint_sawyer80
+robots: [configs/robots/franka_libero.yaml, configs/robots/sawyer_metaworld.yaml]
+model:
+  conditioning: film
+data:
+  mixture_weights: [0.2, 0.8]  # franka_libero, sawyer_metaworld

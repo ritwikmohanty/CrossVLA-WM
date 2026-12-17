@@ -242,3 +242,13 @@ cd /kaggle/working && tar -cf eval_metaworld_round2.tar runs/*/eval && rm -rf ru
 The first lines of output list the evaluations it will run. Each takes about 40 minutes for a joint model and about 20 for the Meta-World specialist (round-1 result times), so the seven runs (four from session 1, `joint_semantic_40k`, `joint_wm_aux` and `spec_metaworld` seed 1 from session 2) take about 2.5 hours. `grep -c` prints 200 per run on that GPU. The run that produced the committed results also re-evaluated four round-1 runs (about 1.5 hours more), because the attached copies of those runs carried no Meta-World results; those repeats are kept in `results/repeats` as a measure of rerun noise.
 
 Meta-World does not run on Kaggle CPU sessions in practice. Their software renderer crashed whenever TensorFlow, preinstalled on some images, was loaded in the same process; without TensorFlow it works, but two 500-step episodes took 8 min 44 s on 4 cores, so 200 episodes would not fit a 12-hour session.
+
+### GPU session 4: Sawyer-heavy mixing (E5) and second seeds of the conditioning variants (H4)
+
+Settings and inputs as in session 1 (`crossvla-cache1` and `crossvla-runs1`). Cell 1 is the setup cell with the rendering lines; cell 2 is one line:
+
+```python
+!bash kaggle/session4.sh
+```
+
+GPU 0 runs `joint_sawyer80` seed 0, then `joint_none` seed 1; GPU 1 runs `joint_sawyer80` seed 1, then `joint_token` seed 1. Each run trains, then is evaluated on LIBERO and on Meta-World, so no separate evaluation session follows. About 9.5 hours. The log gets a line per GPU every 15 minutes; at the end `grep -c` prints 800 for each GPU log (two runs × 400 episodes).

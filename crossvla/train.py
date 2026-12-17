@@ -138,7 +138,9 @@ def train(cfg: DictConfig) -> Path:
     policy = build_policy(cfg, d_img).to(device)
     collate_fn = partial(collate, tokenize=policy.backbone.tokenize)
     t = cfg.train
-    sampler = TemperatureSampler(train_ds.robot_sizes, cfg.data.mixture_alpha, t.steps * t.grad_accum * t.batch_size, cfg.seed)
+    samples = t.steps * t.grad_accum * t.batch_size
+    weights = cfg.data.get("mixture_weights")  # configs from before E5 have no such key
+    sampler = TemperatureSampler(train_ds.robot_sizes, cfg.data.mixture_alpha, samples, cfg.seed, weights)
     loader = DataLoader(train_ds, t.batch_size, sampler=sampler, collate_fn=collate_fn, num_workers=t.num_workers,
                         pin_memory=device.type == "cuda", drop_last=True)
 

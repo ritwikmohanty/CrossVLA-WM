@@ -88,6 +88,14 @@ def test_mixture_logged(store, tmp_path):
     assert len(first["mixture"]) == 2 and sum(first["mixture"]) == pytest.approx(1)
 
 
+def test_mixture_weights_reach_the_sampler(store, tmp_path):
+    cfg = tiny_cfg(store, tmp_path, steps=25)  # 200 samples: enough to tell 80% from the sizes' 47%
+    cfg.data.mixture_weights = [0.2, 0.8]
+    run = train(cfg)
+    first = json.loads((run / "metrics.jsonl").read_text().splitlines()[0])
+    assert first["mixture"][1] == pytest.approx(0.8, abs=0.08)
+
+
 @pytest.mark.skipif(not torch.backends.mps.is_available(), reason="needs a non-CPU device")
 def test_heldout_metrics_on_accelerator(store, tmp_path):  # review: CPU generator on GPU/MPS crashed
     run = train(tiny_cfg(store, tmp_path, steps=1, device="mps"))

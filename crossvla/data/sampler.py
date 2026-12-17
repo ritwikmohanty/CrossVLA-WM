@@ -2,15 +2,24 @@ import numpy as np
 from torch.utils.data import Sampler
 
 
+def robot_probs(sizes: list[int], alpha: float, weights: list[float] | None = None) -> np.ndarray:
+    """p_r ∝ N_r^alpha (1 = proportional, 0 = uniform), or the given per-robot shares, which override alpha."""
+    if weights is None:
+        weights = np.asarray(sizes, dtype=float) ** alpha
+    weights = np.asarray(weights, dtype=float)
+    if weights.shape != (len(sizes),) or (weights < 0).any() or weights.sum() == 0:
+        raise ValueError(f"need one non-negative share per robot ({len(sizes)}), got {weights.tolist()}")
+    return weights / weights.sum()
+
+
 class TemperatureSampler(Sampler[int]):
-    """Draws robot r with probability p_r ∝ N_r^alpha (1 = proportional, 0 = uniform), then a uniform item of it.
+    """Draws a robot with robot_probs(), then a uniform item of it.
 
     Assumes the dataset stores each robot's items as one contiguous range, in order.
     """
 
-    def __init__(self, sizes: list[int], alpha: float, num_samples: int, seed: int):
-        weights = np.asarray(sizes, dtype=float) ** alpha
-        self.probs = weights / weights.sum()
+    def __init__(self, sizes: list[int], alpha: float, num_samples: int, seed: int, weights: list[float] | None = None):
+        self.probs = robot_probs(sizes, alpha, weights)
         self.offsets = np.concatenate([[0], np.cumsum(sizes)[:-1]])
         self.sizes = np.asarray(sizes)
         self.num_samples = num_samples
