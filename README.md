@@ -67,7 +67,7 @@ Held-out loss does not settle a rollout result on its own. The two LIBERO specia
 
 ![Success per task](docs/figures/per_task.svg)
 
-The aligned joint seeds keep `drawer-close` (60–100%) but fail `door-open` (0–5%) and mostly fail `window-open` (0–35%), which both specialist seeds solve in 75–100% of episodes. The two 80% Sawyer seeds recover `door-open` (50% and 30%) and `bin-picking` (50% and 60%), where the proportional seeds score 0–5% and 0–20%. Which Sawyer tasks a joint model solves changes from run to run: `window-close` ranges from 0% to 75% across joint runs. On the Franka, the two specialist seeds disagree by 80 points on one task ("on the cookie box": 85% vs 5%) and the three joint seeds by up to 55 ("on the wooden cabinet": 5%, 55% and 0%), which is why only the paired aggregates above are claimed.
+The aligned joint seeds keep `drawer-close` (60–100%) but fail `door-open` (0–5%) and mostly fail `window-open` (0–35%), which both specialist seeds solve in 75–100% of episodes. The two 80% Sawyer seeds recover `door-open` (50% and 30%) and `bin-picking` (50% and 60%), where the proportional seeds score 0–5% and 0–20%. Which Sawyer tasks a joint model solves changes from run to run: `window-close` ranges from 0% to 100% across joint runs, and from 0% to 100% between the two 80% Sawyer seeds alone. On the Franka, the two specialist seeds disagree by 80 points on one task ("on the cookie box": 85% vs 5%) and the three joint seeds by up to 55 ("on the wooden cabinet": 5%, 55% and 0%), which is why only the paired aggregates above are claimed.
 
 ### Rerunning one evaluation
 
@@ -97,7 +97,7 @@ As a failure detector it is weak. Early surprise (the mean over the first 4 cont
 
 ### Against released SmolVLA checkpoints
 
-LeRobot's own evaluator ran `lerobot/smolvla_metaworld` on the same ten Meta-World tasks: 58.0% over 100 episodes, between our specialist's two seeds (60.0% and 46.0%). Its initial positions differ from ours, so this compares levels, not paired episodes. `HuggingFaceVLA/smolvla_libero` finished only task 0 within the time limit (it queries the policy every step, 126 s per episode): 50.0% on our 20 initial states, where our runs score 70–90%. Task 0 is our easiest LIBERO task (the specialist scores 90% on it and 30.5% overall), so this shows that the simulator and initial states behave for a model we did not train; it does not rank the models.
+LeRobot's own evaluator ran `lerobot/smolvla_metaworld` on the same ten Meta-World tasks: 58.0% over 100 episodes, between our specialist's two seeds (60.0% and 46.0%). Its initial positions differ from ours, so this compares levels, not paired episodes. `HuggingFaceVLA/smolvla_libero` finished only task 0 within the time limit (it queries the policy every step, 126 s per episode): 50.0% on our 20 initial states, where our runs score 50–90%. Task 0 is our easiest LIBERO task (the first specialist seed scores 90% on it and 30.5% overall), so this shows that the simulator and initial states behave for a model we did not train; it does not rank the models.
 
 <details>
 <summary><b>All tables</b> (success with Wilson intervals, latency, paired differences, held-out losses, world model, surprise)</summary>
