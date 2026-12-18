@@ -147,7 +147,8 @@ def task_names(robot: str) -> list[str]:
 def per_task_figure(runs, refs, out: Path) -> None:
     columns_max = max(sum(1 for run in runs if episodes_by_family(run, robot)) + 1 for robot in ROBOTS)
     width = max(12, 2 * (0.8 * columns_max + 3.4))  # every column header gets room for "Specialist"
-    fig, axes = plt.subplots(1, 2, figsize=(width, 5.2), gridspec_kw={"wspace": 0.9})
+    gap = 2.2 / (0.8 * columns_max)  # wspace is a fraction of a panel's width: about 2.2 inches for the task names
+    fig, axes = plt.subplots(1, 2, figsize=(width, 5.2), gridspec_kw={"wspace": gap})
     for ax, (robot, title) in zip(axes, ROBOTS.items()):
         columns, grid = [], []
         for run in order(runs):
@@ -209,9 +210,9 @@ def surprise_figure(runs, out: Path) -> None:
             s = run.json(f"eval/{robot}/surprise.json")
             if s:
                 rows.append((f"{label(run)}\non {ROBOTS[family(robot)].split(' · ')[0]}", color(run), s))
-    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True, gridspec_kw={"wspace": 0.08})
+    fig, axes = plt.subplots(1, 2, figsize=(10, 0.32 * len(rows) + 1), sharey=True, gridspec_kw={"wspace": 0.08})
     for ax, key, xlabel, xlim, ref in [
-        (axes[0], "auroc", "AUROC: early surprise ranks failures above successes", (0.3, 0.8), 0.5),
+        (axes[0], "auroc", "AUROC: early surprise ranks failures above successes", (0.3, 0.9), 0.5),
         (axes[1], "false_alarm_rate", "False-alarm rate: successful episodes that cross the threshold", (0, 1), None),
     ]:
         for y, (_, c, s) in enumerate(reversed(rows)):
@@ -239,8 +240,7 @@ def training_figure(runs, out: Path) -> None:
     ax.set_ylabel("Flow-matching loss (log scale)")
     ax.grid(color=GRID, lw=0.8)
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, fontsize=8)
-    fig.tight_layout()
+    ax.legend(frameon=False, fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1))  # beside the plot, off the curves
     save(fig, out, "training")
 
 
